@@ -69,7 +69,6 @@ def show_account_gate(context_title: str = "Sign in to continue") -> bool:
             if user:
                 st.session_state["scrapex_user"] = user
                 st.session_state["scrapex_login_notice"] = f"Welcome back, {user['username']}! You are now signed in."
-                st.session_state["workspace_page"] = "My Private Workspace" if "upload" in context_title.lower() or "private" in context_title.lower() else st.session_state.get("workspace_page")
                 st.rerun()
             else:
                 st.error("Username or password is incorrect.")
