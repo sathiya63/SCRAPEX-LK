@@ -62,7 +62,7 @@ with st.sidebar:
     st.markdown("**Training source**")
     st.caption("Books to Scrape — a public demo catalogue")
     st.markdown("[Open training website](https://books.toscrape.com/)")
-    st.caption("Version 1.0.0 · Educational portfolio project")
+    st.caption("Version 1.1.0 · Smart Data Intelligence")
 
 
 def header(title: str, subtitle: str) -> None:
