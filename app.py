@@ -5,6 +5,7 @@ import streamlit as st
 
 from scrapex.database import add_log, initialize_database
 from scrapex.auth import initialize_auth_tables, create_account, authenticate
+from scrapex.admin import admin_password_configured, verify_admin_password, show_admin_dashboard
 from scrapex.scraper import ScrapeError, scrape_books
 from scrapex.intelligence import (
     show_analyzer,
@@ -57,7 +58,7 @@ if "scrapex_user" not in st.session_state:
     st.markdown("### Sign in or create your account")
     st.caption("Create a username and a strong password to access your private dataset workspace.")
 
-    login_tab, register_tab = st.tabs(["Sign in", "Create account"])
+    login_tab, register_tab, admin_tab = st.tabs(["Sign in", "Create account", "Admin"])
 
     with login_tab:
         with st.form("scrapex_login"):
@@ -71,6 +72,29 @@ if "scrapex_user" not in st.session_state:
                 st.rerun()
             else:
                 st.error("Username or password is incorrect.")
+
+
+    with admin_tab:
+        st.markdown("### 🔐 SCRAPEX-LK Administration")
+        if not admin_password_configured():
+            st.error("Admin access is not configured yet. Add SCRAPEX_ADMIN_PASSWORD to Streamlit App Secrets.")
+            st.code('SCRAPEX_ADMIN_PASSWORD = "use-a-unique-password-at-least-16-characters"', language="toml")
+            st.caption("Do not put the admin password in GitHub source code.")
+        else:
+            with st.form("scrapex_admin_login"):
+                admin_password = st.text_input("Admin password", type="password")
+                admin_submit = st.form_submit_button("Open Admin Dashboard", type="primary", use_container_width=True)
+            if admin_submit:
+                if verify_admin_password(admin_password):
+                    st.session_state["scrapex_is_admin"] = True
+                    st.rerun()
+                else:
+                    st.error("Admin password is incorrect.")
+            if st.session_state.get("scrapex_is_admin"):
+                show_admin_dashboard()
+                if st.button("Admin sign out", key="admin_signout"):
+                    st.session_state.pop("scrapex_is_admin", None)
+                    st.rerun()
 
     with register_tab:
         with st.form("scrapex_register"):
