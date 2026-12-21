@@ -1,6 +1,7 @@
 """Responsible scraper for the public Books to Scrape training website."""
 from __future__ import annotations
 
+import re
 import time
 from datetime import datetime, timezone
 from urllib.parse import urljoin
@@ -26,8 +27,13 @@ class ScrapeError(RuntimeError):
 
 
 def parse_price(value: str) -> float:
-    cleaned = value.replace("£", "").replace(",", "").strip()
-    return float(cleaned)
+    # Extract the numeric amount even if the currency symbol is decoded oddly
+    # (for example, "Â£51.77" instead of "£51.77").
+    cleaned = value.replace(",", "")
+    match = re.search(r"-?\d+(?:\.\d+)?", cleaned)
+    if not match:
+        raise ValueError(f"Could not find a numeric price in: {value!r}")
+    return float(match.group())
 
 
 def parse_book_card(card, page_url: str, scraped_at: str | None = None) -> dict:
@@ -68,6 +74,8 @@ def scrape_books(max_pages: int = 2, delay_seconds: float = 0.4) -> list[dict]:
     session.headers.update(HEADERS)
     results: list[dict] = []
     page_url = BASE_URL
+    skipped_cards = 0
+    first_parse_error: str | None = None
 
     for page_number in range(max_pages):
         try:
@@ -76,19 +84,27 @@ def scrape_books(max_pages: int = 2, delay_seconds: float = 0.4) -> list[dict]:
         except requests.RequestException as exc:
             raise ScrapeError(f"Could not retrieve catalogue page {page_number + 1}: {exc}") from exc
 
+        if not response.encoding or response.encoding.lower() == "iso-8859-1":
+            response.encoding = response.apparent_encoding or "utf-8"
+
         soup = BeautifulSoup(response.text, "html.parser")
         cards = soup.select("article.product_pod")
         if not cards:
             if page_number == 0:
-                raise ScrapeError("No book listings were found on the training website.")
+                raise ScrapeError(
+                    "The page loaded, but no book cards were detected. "
+                    "The training website's page structure may have changed."
+                )
             break
 
         timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
         for card in cards:
             try:
                 results.append(parse_book_card(card, page_url, timestamp))
-            except (TypeError, ValueError):
-                continue
+            except (TypeError, ValueError) as exc:
+                skipped_cards += 1
+                if first_parse_error is None:
+                    first_parse_error = str(exc)
 
         next_link = soup.select_one("li.next a")
         if not next_link:
@@ -96,5 +112,12 @@ def scrape_books(max_pages: int = 2, delay_seconds: float = 0.4) -> list[dict]:
         page_url = urljoin(page_url, next_link.get("href", ""))
         if page_number < max_pages - 1 and delay_seconds > 0:
             time.sleep(delay_seconds)
+
+    if not results:
+        detail = f" First parsing error: {first_parse_error}" if first_parse_error else ""
+        raise ScrapeError(
+            f"Found product cards but could not extract any records "
+            f"({skipped_cards} cards skipped).{detail}"
+        )
 
     return results
