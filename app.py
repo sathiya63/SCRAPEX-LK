@@ -15,6 +15,7 @@ from scrapex.intelligence import (
     show_smart_reports,
     show_private_workspace,
 )
+from scrapex.jobs import show_sri_lanka_jobs
 
 st.set_page_config(
     page_title="SCRAPEX-LK | Data Intelligence",
@@ -98,6 +99,7 @@ PAGES = [
     "Price Tracker",
     "Public Datasets",
     "Smart Reports",
+    "Sri Lanka Jobs & Companies",
     "Scrape Books (Demo)",
     "Admin Dashboard",
 ]
@@ -237,6 +239,8 @@ elif page == "Smart Reports":
     else:
         header("Smart Reports", "Sign in when you are ready to upload a file and generate a report.")
         show_account_gate("Sign in to upload files and generate reports")
+elif page == "Sri Lanka Jobs & Companies":
+    show_sri_lanka_jobs()
 elif page == "Scrape Books (Demo)":
     show_scraper()
 elif page == "Admin Dashboard":
