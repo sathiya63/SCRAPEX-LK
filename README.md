@@ -14,7 +14,7 @@ SCRAPEX-LK is a data analysis workspace where visitors can create an account, si
 
 - **CSV / Excel Analyzer:** upload CSV, XLSX, XLS or JSON; inspect rows and columns, missing values, duplicates, numeric distributions and category breakdowns; download cleaned CSV and PDF analysis.
 - **Business Intelligence:** upload business data to review totals, averages, grouped results, time trends and simple trend estimates.
-- **Price Tracker:** record dated product or service prices, import historical observations and chart price changes. This demo tracker is shared by app visitors; do not enter confidential information.
+- **Private Price Tracker:** record dated product or service prices, import historical observations and chart price changes within your own account.
 - **Public Dataset Library:** intentionally publish datasets for other visitors to explore and download. Only publish data you have permission to share and which contains no personal or confidential information.
 - **Smart Reports:** generate PDF summaries from an uploaded dataset.
 - **Books to Scrape demo:** optional sample scraper for learning.
@@ -33,7 +33,7 @@ This is an educational demo, not a production-grade secure data hosting service.
 
 Before storing important, confidential or commercially sensitive data, the project needs a managed persistent database, encryption at rest, secure session management, rate limiting, account recovery, backups, monitoring and an independent security review. Do not upload highly sensitive personal, financial, health or confidential business records to this demo.
 
-Files uploaded to the Analyzer, Business Intelligence and Smart Reports are processed for the current session and are not automatically published. The Public Dataset Library and Price Tracker are shared features, not private account storage.
+Files uploaded to the Analyzer, Business Intelligence and Smart Reports are processed for the current session and are not automatically published. The Public Dataset Library is shared by design. Price Tracker observations are scoped to the signed-in account.
 
 ## Technology
 
