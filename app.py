@@ -83,11 +83,29 @@ def show_account_gate(context_title: str = "Sign in to continue") -> bool:
             if new_password != confirm_password:
                 st.error("The passwords do not match.")
             else:
-                ok, message = create_account(new_username, new_password)
-                if ok:
-                    st.success(message + " Please sign in.")
-                else:
-                    st.error(message)
+                try:
+                    ok, message = create_account(new_username, new_password)
+                    if ok:
+                        # Sign in immediately after successful registration. This avoids
+                        # users having to re-enter credentials and confirms the account
+                        # can be read back from the database.
+                        user = authenticate(new_username, new_password)
+                        if user:
+                            st.session_state["scrapex_user"] = user
+                            st.session_state["scrapex_login_notice"] = (
+                                f"Account created successfully. Welcome, {user['username']}!"
+                            )
+                            st.rerun()
+                        else:
+                            st.error(
+                                "Account creation was reported as successful, but the new "
+                                "account could not be read back. Please refresh and try again."
+                            )
+                    else:
+                        st.error(message)
+                except Exception as exc:
+                    st.error("Account could not be created because the database returned an error.")
+                    st.caption(f"Technical detail: {type(exc).__name__}: {exc}")
     st.info("No email verification or password recovery is available in this demo. Use a unique password.")
     return False
 
