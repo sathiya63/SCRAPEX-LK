@@ -152,9 +152,27 @@ div[data-testid="stAlert"] p,
 div[data-testid="stAlert"] span,
 div[data-testid="stAlert"] label,
 div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
-div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] *,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] div,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] strong {
   color: #192313 !important;
-  font-weight: 600;
+  -webkit-text-fill-color: #192313 !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+/* Make the account/session note in the sidebar stand out clearly */
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+  color: #d9f99d !important;
+  font-size: .91rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  letter-spacing: .15px !important;
+  opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+  color: #d9f99d !important;
+  -webkit-text-fill-color: #d9f99d !important;
+  font-weight: 700 !important;
 }
 div[data-testid="stAlert"] svg { color: #344b16 !important; fill: #344b16 !important; }
 [data-testid="stExpander"] {
