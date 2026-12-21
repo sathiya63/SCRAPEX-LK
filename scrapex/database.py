@@ -2,23 +2,33 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 import pandas as pd
 
 DB_PATH = Path("data") / "scrapex.db"
 
 
-def get_connection() -> sqlite3.Connection:
+@contextmanager
+def database_connection() -> Iterator[sqlite3.Connection]:
+    """Open a connection, commit successful writes, and always close it."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH, check_same_thread=False)
     connection.row_factory = sqlite3.Row
-    return connection
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 def initialize_database() -> None:
-    with get_connection() as connection:
+    with database_connection() as connection:
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS products (
@@ -50,8 +60,8 @@ def save_products(records: Iterable[dict]) -> int:
     rows = list(records)
     if not rows:
         return 0
-    inserted = 0
-    with get_connection() as connection:
+    affected = 0
+    with database_connection() as connection:
         for item in rows:
             cursor = connection.execute(
                 """
@@ -76,12 +86,12 @@ def save_products(records: Iterable[dict]) -> int:
                     item.get("scraped_at", ""),
                 ),
             )
-            inserted += max(cursor.rowcount, 0)
-    return inserted
+            affected += max(cursor.rowcount, 0)
+    return affected
 
 
 def load_products() -> pd.DataFrame:
-    with get_connection() as connection:
+    with database_connection() as connection:
         return pd.read_sql_query(
             "SELECT title, price, rating, stock, category, url, scraped_at "
             "FROM products ORDER BY scraped_at DESC",
@@ -93,7 +103,7 @@ def add_log(action: str, details: str, status: str = "Success") -> None:
     from datetime import datetime, timezone
 
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with get_connection() as connection:
+    with database_connection() as connection:
         connection.execute(
             "INSERT INTO activity_logs (action, details, status, created_at) "
             "VALUES (?, ?, ?, ?)",
@@ -102,7 +112,7 @@ def add_log(action: str, details: str, status: str = "Success") -> None:
 
 
 def load_logs(limit: int = 100) -> pd.DataFrame:
-    with get_connection() as connection:
+    with database_connection() as connection:
         return pd.read_sql_query(
             "SELECT action, details, status, created_at "
             "FROM activity_logs ORDER BY id DESC LIMIT ?",
@@ -112,5 +122,5 @@ def load_logs(limit: int = 100) -> pd.DataFrame:
 
 
 def clear_products() -> None:
-    with get_connection() as connection:
+    with database_connection() as connection:
         connection.execute("DELETE FROM products")
