@@ -99,6 +99,7 @@ PAGES = [
     "Public Datasets",
     "Smart Reports",
     "Scrape Books (Demo)",
+    "Admin Dashboard",
 ]
 
 with st.sidebar:
@@ -201,9 +202,17 @@ elif page == "My Private Workspace":
         st.markdown('<div class="hero"><h1>🔒 My Private Workspace</h1><p>Sign in is required only when you want to save and access your private datasets.</p></div>', unsafe_allow_html=True)
         show_account_gate("Sign in to save private datasets")
 elif page == "CSV / Excel Analyzer":
-    show_analyzer()
+    if current_user:
+        show_analyzer()
+    else:
+        header("CSV / Excel Analyzer", "Sign in only when you are ready to upload a dataset for analysis.")
+        show_account_gate("Sign in to upload and analyze data")
 elif page == "Business Intelligence":
-    show_business_intelligence()
+    if current_user:
+        show_business_intelligence()
+    else:
+        header("Business Intelligence", "Sign in when you are ready to upload a business dataset.")
+        show_account_gate("Sign in to upload business data")
 elif page == "Price Tracker":
     if current_user:
         show_price_tracker(current_user)
@@ -211,11 +220,39 @@ elif page == "Price Tracker":
         st.markdown('<div class="hero"><h1>🔒 My Private Price Tracker</h1><p>Your price records are private to your account.</p></div>', unsafe_allow_html=True)
         show_account_gate("Sign in to use your private Price Tracker")
 elif page == "Public Datasets":
-    show_public_datasets()
+    if current_user:
+        show_public_datasets()
+    else:
+        header("Public Dataset Library", "Sign in is required to publish a dataset. Public library access is available after sign-in in this demo.")
+        show_account_gate("Sign in to publish datasets")
 elif page == "Smart Reports":
-    show_smart_reports()
+    if current_user:
+        show_smart_reports()
+    else:
+        header("Smart Reports", "Sign in when you are ready to upload a file and generate a report.")
+        show_account_gate("Sign in to upload files and generate reports")
 elif page == "Scrape Books (Demo)":
     show_scraper()
+elif page == "Admin Dashboard":
+    if st.session_state.get("scrapex_is_admin"):
+        show_admin_dashboard()
+        if st.button("Admin sign out", key="admin_signout"):
+            st.session_state.pop("scrapex_is_admin", None)
+            st.rerun()
+    else:
+        header("SCRAPEX-LK Admin", "Restricted platform administration.")
+        if not admin_password_configured():
+            st.error("Admin access is not configured. Add SCRAPEX_ADMIN_PASSWORD to Streamlit App Secrets (minimum 16 characters).")
+        else:
+            with st.form("scrapex_admin_login"):
+                admin_password = st.text_input("Admin password", type="password")
+                admin_submit = st.form_submit_button("Open Admin Dashboard", type="primary", use_container_width=True)
+            if admin_submit:
+                if verify_admin_password(admin_password):
+                    st.session_state["scrapex_is_admin"] = True
+                    st.rerun()
+                else:
+                    st.error("Admin password is incorrect.")
 
 st.markdown(
     '<p class="muted">SCRAPEX-LK · Independent data analysis tools for learning, exploration and portfolio demonstration.</p>',
