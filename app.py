@@ -56,57 +56,36 @@ initialize_auth_tables()
 # Guest mode: visitors can explore public tools without signing in.
 current_user = st.session_state.get("scrapex_user")
 
-def show_account_gate(context_title: str = "Sign in to continue") -> bool:
-    st.markdown("### 🔐 " + context_title)
-    st.caption("Create a free SCRAPEX-LK account or sign in to use private account features.")
-    login_tab, register_tab = st.tabs(["Sign in", "Create account"])
-    with login_tab:
-        with st.form("scrapex_login"):
-            login_username = st.text_input("Username", key="login_username")
-            login_password = st.text_input("Password", type="password", key="login_password")
-            login_submit = st.form_submit_button("Sign in", type="primary", use_container_width=True)
-        if login_submit:
-            user = authenticate(login_username, login_password)
+def show_account_gate(context_title: str = "Open your private workspace") -> bool:
+    st.markdown("### 👤 " + context_title)
+    st.caption("Enter your username and personal access code. First-time visitors can create their workspace here.")
+    with st.form("scrapex_workspace_access"):
+        username = st.text_input("Your name / Username", key="workspace_username")
+        access_code = st.text_input("Personal access code", type="password", key="workspace_access_code")
+        submitted = st.form_submit_button("Open my workspace", type="primary", use_container_width=True)
+    if submitted:
+        try:
+            # Existing users are authenticated. A new username creates its workspace
+            # automatically, without a separate registration or login screen.
+            user = authenticate(username, access_code)
             if user:
                 st.session_state["scrapex_user"] = user
-                st.session_state["scrapex_login_notice"] = f"Welcome back, {user['username']}! You are now signed in."
                 st.rerun()
+            created, message = create_account(username, access_code)
+            if created:
+                user = authenticate(username, access_code)
+                if user:
+                    st.session_state["scrapex_user"] = user
+                    st.rerun()
+                st.error("Your workspace was created, but could not be opened. Please try again.")
+            elif "already registered" in message.lower():
+                st.error("That username already exists. Check your username and access code.")
             else:
-                st.error("Username or password is incorrect.")
-    with register_tab:
-        with st.form("scrapex_register"):
-            new_username = st.text_input("Choose a username (3–32 characters)", key="new_username")
-            new_password = st.text_input("Choose a password (at least 12 characters)", type="password", key="new_password")
-            confirm_password = st.text_input("Confirm password", type="password", key="confirm_password")
-            register_submit = st.form_submit_button("Create account", type="primary", use_container_width=True)
-        if register_submit:
-            if new_password != confirm_password:
-                st.error("The passwords do not match.")
-            else:
-                try:
-                    ok, message = create_account(new_username, new_password)
-                    if ok:
-                        # Sign in immediately after successful registration. This avoids
-                        # users having to re-enter credentials and confirms the account
-                        # can be read back from the database.
-                        user = authenticate(new_username, new_password)
-                        if user:
-                            st.session_state["scrapex_user"] = user
-                            st.session_state["scrapex_login_notice"] = (
-                                f"Account created successfully. Welcome, {user['username']}!"
-                            )
-                            st.rerun()
-                        else:
-                            st.error(
-                                "Account creation was reported as successful, but the new "
-                                "account could not be read back. Please refresh and try again."
-                            )
-                    else:
-                        st.error(message)
-                except Exception as exc:
-                    st.error("Account could not be created because the database returned an error.")
-                    st.caption(f"Technical detail: {type(exc).__name__}: {exc}")
-    st.info("No email verification or password recovery is available in this demo. Use a unique password.")
+                st.error(message)
+        except Exception as exc:
+            st.error("The workspace could not be opened because of a database error.")
+            st.caption(f"Technical detail: {type(exc).__name__}: {exc}")
+    st.caption("Keep your access code private. It is stored as a secure hash, not plain text.")
     return False
 
 PAGES = [
@@ -126,24 +105,18 @@ with st.sidebar:
     st.markdown("## 🕸️ SCRAPEX-LK")
     st.caption("Web Data Intelligence Platform")
     if current_user:
-        st.caption(f"Signed in as: {current_user['username']}")
-        if st.button("Sign out", use_container_width=True):
+        st.caption(f"Workspace: {current_user['username']}")
+        if st.button("Exit workspace", use_container_width=True):
             st.session_state.pop("scrapex_user", None)
             st.rerun()
     else:
-        st.caption("Browsing as guest")
+        st.caption("Explore SCRAPEX-LK")
     st.divider()
     page = st.radio("WORKSPACE", PAGES, label_visibility="collapsed")
     st.divider()
-    st.caption("Browse freely. Sign in only when you need private account features.")
-    st.caption("Version 2.1 · Accounts & Private Workspace")
+    st.caption("Open your private workspace only when you need it.")
+    st.caption("SCRAPEX-LK · Data Intelligence")
 
-
-# Keep a visible confirmation after Streamlit reruns, including on mobile browsers.
-if st.session_state.get("scrapex_login_notice"):
-    st.success(st.session_state.pop("scrapex_login_notice"))
-elif current_user:
-    st.success(f"Signed in as **{current_user['username']}** · Your private account features are available.")
 
 def header(title: str, subtitle: str) -> None:
     st.markdown(
@@ -161,7 +134,7 @@ def show_overview() -> None:
     else:
         header(
             "Welcome to SCRAPEX-LK",
-            "A data analysis workspace for everyone. Explore the tools and sign in only when you need account features.",
+            "A data analysis workspace for everyone. Explore the tools and open your private workspace whenever you need it.",
         )
 
     st.markdown("### Your data workspace")
@@ -240,19 +213,19 @@ elif page == "My Private Workspace":
     if current_user:
         show_private_workspace(current_user)
     else:
-        st.markdown('<div class="hero"><h1>🔒 My Private Workspace</h1><p>Sign in is required only when you want to save and access your private datasets.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="hero"><h1>🔒 My Private Workspace</h1><p>Enter your name and personal access code to open your own private workspace.</p></div>', unsafe_allow_html=True)
         show_account_gate("Sign in to save private datasets")
 elif page == "CSV / Excel Analyzer":
     if current_user:
         show_analyzer()
     else:
-        header("CSV / Excel Analyzer", "Sign in only when you are ready to upload a dataset for analysis.")
+        header("CSV / Excel Analyzer", "Open your workspace to upload and analyse your datasets.")
         show_account_gate("Sign in to upload and analyze data")
 elif page == "Business Intelligence":
     if current_user:
         show_business_intelligence()
     else:
-        header("Business Intelligence", "Sign in when you are ready to upload a business dataset.")
+        header("Business Intelligence", "Open your workspace to analyse business datasets.")
         show_account_gate("Sign in to upload business data")
 elif page == "Price Tracker":
     if current_user:
@@ -264,13 +237,13 @@ elif page == "Public Datasets":
     if current_user:
         show_public_datasets()
     else:
-        header("Public Dataset Library", "Sign in is required to publish a dataset. Public library access is available after sign-in in this demo.")
+        header("Public Dataset Library", "Open your workspace to publish and manage datasets.")
         show_account_gate("Sign in to publish datasets")
 elif page == "Smart Reports":
     if current_user:
         show_smart_reports()
     else:
-        header("Smart Reports", "Sign in when you are ready to upload a file and generate a report.")
+        header("Smart Reports", "Open your workspace to upload files and generate reports.")
         show_account_gate("Sign in to upload files and generate reports")
 elif page == "Sri Lanka Jobs & Companies":
     show_sri_lanka_jobs()
