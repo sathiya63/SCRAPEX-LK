@@ -52,14 +52,13 @@ st.markdown(
 initialize_database()
 initialize_auth_tables()
 
-# Account gate: all workspace pages require a successful sign-in.
-if "scrapex_user" not in st.session_state:
-    st.markdown("## 🕸️ SCRAPEX-LK")
-    st.markdown("### Sign in or create your account")
-    st.caption("Create a username and a strong password to access your private dataset workspace.")
+# Guest mode: visitors can explore public tools without signing in.
+current_user = st.session_state.get("scrapex_user")
 
-    login_tab, register_tab, admin_tab = st.tabs(["Sign in", "Create account", "Admin"])
-
+def show_account_gate(context_title: str = "Sign in to continue") -> bool:
+    st.markdown("### 🔐 " + context_title)
+    st.caption("Create a free SCRAPEX-LK account or sign in to use private account features.")
+    login_tab, register_tab = st.tabs(["Sign in", "Create account"])
     with login_tab:
         with st.form("scrapex_login"):
             login_username = st.text_input("Username", key="login_username")
@@ -69,33 +68,10 @@ if "scrapex_user" not in st.session_state:
             user = authenticate(login_username, login_password)
             if user:
                 st.session_state["scrapex_user"] = user
+                st.success("Signed in successfully.")
                 st.rerun()
             else:
                 st.error("Username or password is incorrect.")
-
-
-    with admin_tab:
-        st.markdown("### 🔐 SCRAPEX-LK Administration")
-        if not admin_password_configured():
-            st.error("Admin access is not configured yet. Add SCRAPEX_ADMIN_PASSWORD to Streamlit App Secrets.")
-            st.code('SCRAPEX_ADMIN_PASSWORD = "use-a-unique-password-at-least-16-characters"', language="toml")
-            st.caption("Do not put the admin password in GitHub source code.")
-        else:
-            with st.form("scrapex_admin_login"):
-                admin_password = st.text_input("Admin password", type="password")
-                admin_submit = st.form_submit_button("Open Admin Dashboard", type="primary", use_container_width=True)
-            if admin_submit:
-                if verify_admin_password(admin_password):
-                    st.session_state["scrapex_is_admin"] = True
-                    st.rerun()
-                else:
-                    st.error("Admin password is incorrect.")
-            if st.session_state.get("scrapex_is_admin"):
-                show_admin_dashboard()
-                if st.button("Admin sign out", key="admin_signout"):
-                    st.session_state.pop("scrapex_is_admin", None)
-                    st.rerun()
-
     with register_tab:
         with st.form("scrapex_register"):
             new_username = st.text_input("Choose a username (3–32 characters)", key="new_username")
@@ -108,17 +84,11 @@ if "scrapex_user" not in st.session_state:
             else:
                 ok, message = create_account(new_username, new_password)
                 if ok:
-                    st.success(message + " Please use the Sign in tab.")
+                    st.success(message + " Please sign in.")
                 else:
                     st.error(message)
-
-    st.info(
-        "This demo does not yet provide email verification or password recovery. "
-        "Use a unique password and do not reuse one from another service."
-    )
-    st.stop()
-
-current_user = st.session_state["scrapex_user"]
+    st.info("No email verification or password recovery is available in this demo. Use a unique password.")
+    return False
 
 PAGES = [
     "Overview",
@@ -134,14 +104,17 @@ PAGES = [
 with st.sidebar:
     st.markdown("## 🕸️ SCRAPEX-LK")
     st.caption("Web Data Intelligence Platform")
-    st.caption(f"Signed in as: {current_user['username']}")
-    if st.button("Sign out", use_container_width=True):
-        st.session_state.pop("scrapex_user", None)
-        st.rerun()
+    if current_user:
+        st.caption(f"Signed in as: {current_user['username']}")
+        if st.button("Sign out", use_container_width=True):
+            st.session_state.pop("scrapex_user", None)
+            st.rerun()
+    else:
+        st.caption("Browsing as guest")
     st.divider()
     page = st.radio("WORKSPACE", PAGES, label_visibility="collapsed")
     st.divider()
-    st.caption("Your saved datasets in My Private Workspace are scoped to your account.")
+    st.caption("Browse freely. Sign in only when you need private account features.")
     st.caption("Version 2.1 · Accounts & Private Workspace")
 
 
@@ -222,13 +195,21 @@ if st.session_state.get("workspace_page"):
 if page == "Overview":
     show_overview()
 elif page == "My Private Workspace":
-    show_private_workspace(current_user)
+    if current_user:
+        show_private_workspace(current_user)
+    else:
+        st.markdown('<div class="hero"><h1>🔒 My Private Workspace</h1><p>Sign in is required only when you want to save and access your private datasets.</p></div>', unsafe_allow_html=True)
+        show_account_gate("Sign in to save private datasets")
 elif page == "CSV / Excel Analyzer":
     show_analyzer()
 elif page == "Business Intelligence":
     show_business_intelligence()
 elif page == "Price Tracker":
-    show_price_tracker(current_user)
+    if current_user:
+        show_price_tracker(current_user)
+    else:
+        st.markdown('<div class="hero"><h1>🔒 My Private Price Tracker</h1><p>Your price records are private to your account.</p></div>', unsafe_allow_html=True)
+        show_account_gate("Sign in to use your private Price Tracker")
 elif page == "Public Datasets":
     show_public_datasets()
 elif page == "Smart Reports":
