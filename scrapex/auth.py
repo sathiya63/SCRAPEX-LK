@@ -52,8 +52,8 @@ def create_account(username: str, password: str) -> tuple[bool, str]:
         return False, "Username must be between 3 and 32 characters."
     if not all(ch.isalnum() or ch in "._-" for ch in username):
         return False, "Use only letters, numbers, dots, underscores or hyphens in the username."
-    if len(password) < 12:
-        return False, "Use a password with at least 12 characters."
+    if len(password) < 8:
+        return False, "Use an access code with at least 8 characters."
     salt = secrets.token_bytes(16)
     hashed = _password_hash(password, salt)
     try:
