@@ -135,42 +135,57 @@ def header(title: str, subtitle: str) -> None:
 
 
 def show_overview() -> None:
-    header(
-        "Welcome to SCRAPEX-LK",
-        "A data analysis workspace for everyone. Bring your own dataset and turn it into useful insights.",
-    )
-    st.markdown("### Start with your own data")
-    st.write(
-        "Upload a CSV, Excel or JSON file in **CSV / Excel Analyzer**. "
-        "For datasets you want to keep in your account, use **My Private Workspace**. "
-        "Files uploaded to the Analyzer are not automatically saved or published."
-    )
+    if current_user:
+        header(
+            f"Welcome back, {current_user['username']} 👋",
+            "Your SCRAPEX-LK workspace is ready. Choose a tool below to explore, analyse and manage data.",
+        )
+    else:
+        header(
+            "Welcome to SCRAPEX-LK",
+            "A data analysis workspace for everyone. Explore the tools and sign in only when you need account features.",
+        )
+
+    st.markdown("### Your data workspace")
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.markdown('<div class="feature"><h3>📊 Dataset Analysis</h3><p>Explore rows, columns, missing values, duplicates, distributions and charts.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature"><h3>📊 Dataset Analysis</h3><p>Upload CSV or Excel files, inspect data quality, explore distributions and create charts.</p></div>', unsafe_allow_html=True)
     with c2:
-        st.markdown('<div class="feature"><h3>💼 Business Insights</h3><p>Review sales, revenue, costs, categories and time-based trends.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature"><h3>💼 Business Intelligence</h3><p>Explore business data, compare categories and discover useful trends.</p></div>', unsafe_allow_html=True)
     with c3:
-        st.markdown('<div class="feature"><h3>🔒 Private Workspace</h3><p>Save and revisit your own datasets under your account.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature"><h3>🔒 Private Workspace</h3><p>Keep your own datasets and price records organised under your account.</p></div>', unsafe_allow_html=True)
+
+    st.markdown("### Quick access")
+    q1, q2, q3 = st.columns(3)
+    with q1:
+        if st.button("📁 Open Private Workspace", use_container_width=True):
+            st.session_state["workspace_page"] = "My Private Workspace"
+            st.rerun()
+    with q2:
+        if st.button("📈 Open Data Analyzer", use_container_width=True):
+            st.session_state["workspace_page"] = "CSV / Excel Analyzer"
+            st.rerun()
+    with q3:
+        if st.button("💼 Sri Lanka Jobs", use_container_width=True):
+            st.session_state["workspace_page"] = "Sri Lanka Jobs & Companies"
+            st.rerun()
+
     st.divider()
-    st.markdown("### Available tools")
-    st.write(
-        "- **My Private Workspace:** save, view, download and delete your account's own datasets.\n"
-        "- **CSV / Excel Analyzer:** upload CSV, XLSX, XLS or JSON files for data-quality checks and visualisations.\n"
-        "- **Business Intelligence:** analyse numeric business data, group results and view trend estimates.\n"
-        "- **Price Tracker:** record and analyse price observations privately in your account.\n"
-        "- **Public Datasets:** intentionally publish datasets for other visitors.\n"
-        "- **Smart Reports:** create downloadable PDF reports from uploaded files.\n"
-        "- **Scrape Books (Demo):** optional sample catalogue demonstration."
-    )
-    st.warning(
-        "The Private Workspace is account-scoped, but this is still a demo service. "
-        "Public Datasets remain shared with app visitors; your Private Workspace and Price Tracker are account-scoped. "
-        "Do not upload highly sensitive or confidential information."
-    )
-    if st.button("Open My Private Workspace", type="primary", use_container_width=True):
-        st.session_state["workspace_page"] = "My Private Workspace"
-        st.rerun()
+    st.markdown("### All platform tools")
+    tools = [
+        ("My Private Workspace", "Save, view, download and manage your account's datasets."),
+        ("CSV / Excel Analyzer", "Analyse CSV, XLSX, XLS and JSON files with charts and data-quality checks."),
+        ("Business Intelligence", "Review business metrics, grouped results and trends."),
+        ("Price Tracker", "Record and analyse price observations privately in your account."),
+        ("Public Datasets", "Explore datasets intentionally shared with other app visitors."),
+        ("Smart Reports", "Generate downloadable reports from uploaded files."),
+        ("Sri Lanka Jobs & Companies", "Explore the Sri Lankan jobs and company research section."),
+        ("Scrape Books (Demo)", "Try the sample catalogue data demonstration."),
+    ]
+    for name, description in tools:
+        with st.container(border=True):
+            st.markdown(f"**{name}**")
+            st.caption(description)
 
 
 def show_scraper() -> None:
