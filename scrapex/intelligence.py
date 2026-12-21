@@ -21,6 +21,12 @@ def init_tables():
             description TEXT DEFAULT '', owner TEXT DEFAULT 'Community member',
             created_at TEXT NOT NULL, row_count INTEGER NOT NULL,
             columns_json TEXT NOT NULL, data_json TEXT NOT NULL)""")
+        c.execute("""CREATE TABLE IF NOT EXISTS private_price_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+            product TEXT NOT NULL, observed_on TEXT NOT NULL, price REAL NOT NULL,
+            currency TEXT DEFAULT 'LKR', source TEXT DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE(user_id, product, observed_on, source))""")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_private_prices_user ON private_price_history(user_id)")
 
 def heading(title, subtitle):
     st.markdown(f'<div class="hero"><h1>{title}</h1><p>{subtitle}</p></div>', unsafe_allow_html=True)
@@ -111,9 +117,10 @@ def show_business_intelligence():
     lines=[f"File: {f.name}",f"Measure: {measure}",f"Total: {vals.sum():,.2f}",f"Average: {vals.mean():,.2f}",f"Maximum: {vals.max():,.2f}"]
     st.download_button("Download business PDF report",pdf_bytes("SCRAPEX-LK Business Report",lines,df.head(25)),"scrapex_business_report.pdf","application/pdf")
 
-def show_price_tracker():
-    heading("Business Price Tracker","Record dated prices and compare changes over time.")
-    st.warning("This demo tracker uses a shared app database. Price entries may be visible to other visitors of this app. Do not enter confidential or private business information.")
+def show_price_tracker(user):
+    heading("My Private Price Tracker","Record dated prices and compare changes in your own account.")
+    user_id = int(user["id"])
+    st.caption("Price observations in this tracker are scoped to your signed-in account.")
     init_tables()
     with st.form("price_entry"):
         a,b,c=st.columns(3)
@@ -126,9 +133,9 @@ def show_price_tracker():
         if not product.strip(): st.error("Enter a product name.")
         else:
             with database_connection() as conn:
-                conn.execute("INSERT INTO price_history(product,observed_on,price,currency,source,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(product,observed_on,source) DO UPDATE SET price=excluded.price,currency=excluded.currency",(product.strip(),observed.isoformat(),float(price),currency,source.strip(),datetime.now(timezone.utc).isoformat()))
+                conn.execute("INSERT INTO private_price_history(user_id,product,observed_on,price,currency,source,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,product,observed_on,source) DO UPDATE SET price=excluded.price,currency=excluded.currency",(user_id,product.strip(),observed.isoformat(),float(price),currency,source.strip(),datetime.now(timezone.utc).isoformat()))
             add_log("Price tracker",f"Saved price observation for {product.strip()}."); st.success("Price saved.")
-    with database_connection() as conn: hist=pd.read_sql_query("SELECT product,observed_on,price,currency,source FROM price_history ORDER BY observed_on",conn)
+    with database_connection() as conn: hist=pd.read_sql_query("SELECT product,observed_on,price,currency,source FROM private_price_history WHERE user_id=? ORDER BY observed_on",conn,params=(user_id,))
     if hist.empty: st.info("No price history yet. Add observations or import CSV rows below.")
     else:
         name=st.selectbox("Product",sorted(hist.product.unique())); part=hist[hist.product==name].copy().sort_values("observed_on")
@@ -146,7 +153,7 @@ def show_price_tracker():
                     frame["price"]=pd.to_numeric(frame.price,errors="coerce"); frame["observed_on"]=pd.to_datetime(frame.observed_on,errors="coerce").dt.strftime("%Y-%m-%d"); frame=frame.dropna(subset=["product","price","observed_on"])
                     with database_connection() as conn:
                         for r in frame.to_dict("records"):
-                            conn.execute("INSERT INTO price_history(product,observed_on,price,currency,source,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(product,observed_on,source) DO UPDATE SET price=excluded.price,currency=excluded.currency",(str(r["product"]),r["observed_on"],float(r["price"]),str(r.get("currency","LKR")),str(r.get("source","")),datetime.now(timezone.utc).isoformat()))
+                            conn.execute("INSERT INTO private_price_history(user_id,product,observed_on,price,currency,source,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,product,observed_on,source) DO UPDATE SET price=excluded.price,currency=excluded.currency",(user_id,str(r["product"]),r["observed_on"],float(r["price"]),str(r.get("currency","LKR")),str(r.get("source","")),datetime.now(timezone.utc).isoformat()))
                     add_log("Price tracker import",f"Imported {len(frame)} price rows."); st.success(f"Imported {len(frame)} observations.")
             except Exception as e: st.error(f"Import failed: {e}")
 
