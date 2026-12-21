@@ -46,6 +46,16 @@ def show_admin_dashboard() -> None:
     )
 
     with database_connection() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS private_price_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+            product TEXT NOT NULL, observed_on TEXT NOT NULL, price REAL NOT NULL,
+            currency TEXT DEFAULT 'LKR', source TEXT DEFAULT '', created_at TEXT NOT NULL,
+            UNIQUE(user_id, product, observed_on, source))""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS public_datasets (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
+            description TEXT DEFAULT '', owner TEXT DEFAULT 'Community member',
+            created_at TEXT NOT NULL, row_count INTEGER NOT NULL,
+            columns_json TEXT NOT NULL, data_json TEXT NOT NULL)""")
         users = pd.read_sql_query(
             """SELECT u.id, u.username, u.created_at,
                (SELECT COUNT(*) FROM private_datasets d WHERE d.user_id=u.id) AS private_datasets,
