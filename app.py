@@ -152,14 +152,14 @@ def show_overview() -> None:
         "- **My Private Workspace:** save, view, download and delete your account's own datasets.\n"
         "- **CSV / Excel Analyzer:** upload CSV, XLSX, XLS or JSON files for data-quality checks and visualisations.\n"
         "- **Business Intelligence:** analyse numeric business data, group results and view trend estimates.\n"
-        "- **Price Tracker:** record price observations (shared demo data).\n"
+        "- **Price Tracker:** record and analyse price observations privately in your account.\n"
         "- **Public Datasets:** intentionally publish datasets for other visitors.\n"
         "- **Smart Reports:** create downloadable PDF reports from uploaded files.\n"
         "- **Scrape Books (Demo):** optional sample catalogue demonstration."
     )
     st.warning(
         "The Private Workspace is account-scoped, but this is still a demo service. "
-        "Public Datasets and Price Tracker remain shared with app visitors. "
+        "Public Datasets remain shared with app visitors; your Private Workspace and Price Tracker are account-scoped. "
         "Do not upload highly sensitive or confidential information."
     )
     if st.button("Open My Private Workspace", type="primary", use_container_width=True):
