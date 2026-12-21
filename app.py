@@ -23,37 +23,42 @@ st.markdown("""
 :root { --lime:#b7f34a; --yellow:#ffe45c; --ink:#101a16; --panel:#182820; --muted:#b9cbbd; }
 .stApp { background: radial-gradient(ellipse at 8% 0%,#344b23 0%,transparent 35%), linear-gradient(145deg,#0b1711,#13251a 55%,#101b16); color:#f4ffe9; font-family:'DM Sans',sans-serif; }
 
-/* Safe cinematic 3D-inspired background: background only, never overlays app content */
+/* Subtle 3D motion built into the background paint layer; page content stays above it */
 .stApp {
   position: relative;
-  isolation: auto !important;
   overflow-x: hidden;
   background-color: #07110e !important;
   background-image:
-    radial-gradient(ellipse at 12% 18%, rgba(76,190,100,.22), transparent 30%),
-    radial-gradient(ellipse at 88% 20%, rgba(75,105,210,.20), transparent 28%),
-    radial-gradient(ellipse at 72% 82%, rgba(18,155,130,.18), transparent 32%),
-    radial-gradient(ellipse at 30% 90%, rgba(180,230,70,.10), transparent 28%),
-    linear-gradient(135deg,#07110e 0%,#10231d 48%,#090f1c 100%) !important;
-  background-size: 180% 180%, 160% 160%, 170% 170%, 160% 160%, 100% 100% !important;
-  animation: safeDataWorld 26s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 18% 24%, rgba(76,190,100,.22) 0%, transparent 30%),
+    radial-gradient(ellipse at 82% 18%, rgba(100,75,190,.18) 0%, transparent 27%),
+    radial-gradient(ellipse at 72% 78%, rgba(18,135,110,.20) 0%, transparent 32%),
+    radial-gradient(ellipse at 32% 88%, rgba(180,230,70,.10) 0%, transparent 27%),
+    repeating-linear-gradient( transparent 0 68px, rgba(155,220,150,.035) 69px 70px),
+    repeating-linear-gradient(90deg, transparent 0 68px, rgba(155,220,150,.035) 69px 70px),
+    linear-gradient(145deg,#0b1711 0%,#13251a 55%,#101b16 100%) !important;
+  background-size: 160% 160%, 170% 170%, 160% 160%, 170% 170%, 100% 100%, 100% 100%, 100% 100% !important;
+  background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 0, 0 0, 50% 50%;
+  animation: subtle3DWorld 32s ease-in-out infinite alternate;
 }
-@keyframes safeDataWorld {
-  0% { background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 50% 50%; }
-  50% { background-position: 45% 35%, 55% 25%, 65% 75%, 35% 65%, 50% 50%; }
-  100% { background-position: 100% 70%, 0% 100%, 0% 15%, 100% 0%, 50% 50%; }
+@keyframes subtle3DWorld {
+  0% {
+    background-position: 0% 10%, 100% 0%, 100% 90%, 0% 100%, 0 0, 0 0, 50% 50%;
+    filter: brightness(.96);
+  }
+  50% {
+    background-position: 42% 36%, 58% 24%, 66% 72%, 35% 62%, 0 0, 0 0, 50% 50%;
+    filter: brightness(1.04);
+  }
+  100% {
+    background-position: 100% 72%, 0% 100%, 0% 18%, 100% 0%, 0 0, 0 0, 50% 50%;
+    filter: brightness(.98);
+  }
 }
-/* Restore normal stacking so every Streamlit widget remains visible and clickable */
-[data-testid="stAppViewContainer"],
+/* Keep Streamlit's normal content stacking and transparent canvas */
 [data-testid="stAppViewContainer"] > .main,
-[data-testid="stSidebar"],
-[data-testid="stHeader"] {
-  position: relative;
-  z-index: auto !important;
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
   background: transparent !important;
-}
-[data-testid="stSidebar"] {
-  background: linear-gradient(180deg,#17291d,#101b15) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .stApp { animation: none !important; }
