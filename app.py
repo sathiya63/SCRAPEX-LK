@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from scrapex.database import add_log, initialize_database
+from scrapex.auth import initialize_auth_tables
 from scrapex.admin import admin_password_configured, verify_admin_password, show_admin_dashboard
 from scrapex.scraper import ScrapeError, scrape_books
 from scrapex.intelligence import show_analyzer, show_business_intelligence, show_smart_reports
@@ -48,6 +49,7 @@ div[data-testid="stAlert"] { border-radius:14px; }
 """, unsafe_allow_html=True)
 
 initialize_database()
+initialize_auth_tables()  # Legacy admin tables only; visitors do not sign in.
 
 PAGES = [
     "Overview",
