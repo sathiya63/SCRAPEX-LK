@@ -4,6 +4,13 @@ SCRAPEX-LK is a learning-focused web data collection and analytics platform buil
 
 ## Features
 
+- **Smart CSV / Excel Analyzer:** data quality checks, missing and duplicate detection, distributions, category charts and PDF reports.
+- **Business Intelligence:** sales and revenue summaries, category breakdowns, time trends and simple data-based estimates.
+- **Price Tracker:** record and import dated prices, visualize price history and calculate price changes.
+- **Public Dataset Library:** publish and browse opted-in community datasets with CSV downloads (demo limits apply).
+- **Smart Reports:** downloadable PDF summaries for stored or uploaded datasets.
+- **Excel support:** import and analyze `.xlsx` files.
+
 - **Catalogue scraper:** collects book title, price, rating, stock status, category and product URL from the public [Books to Scrape](https://books.toscrape.com/) training website.
 - **Dashboard:** overview metrics and interactive charts.
 - **SQLite database:** stores collected records and activity logs locally.
@@ -56,7 +63,7 @@ python -m unittest discover -s tests -v
 3. Set the branch to `main` and the main file path to `app.py`.
 4. Deploy.
 
-The hosted app can be accessed through its Streamlit URL while your personal computer is switched off. The SQLite database on a free hosted instance should be treated as temporary storage; the instance may restart or rebuild and local files may not persist. For durable multi-user production storage, configure a managed database before relying on it for important records.
+The hosted app can be accessed through its Streamlit URL while your personal computer is switched off. The SQLite database on a free hosted instance should be treated as temporary storage; the instance may restart or rebuild and local files may not persist. For durable multi-user production storage, configure a managed database before relying on it for important records. The public dataset library is shared through the same running app instance; this demo does not provide user accounts, dataset ownership controls or permanent hosted storage.
 
 ## Responsible use
 
@@ -78,7 +85,7 @@ SCRAPEX-LK/
 
 ## Project status
 
-Version 1.0.0 — portfolio/demo release.
+Version 1.1.0 — expanded analytics demo release.
 
 ## License
 
