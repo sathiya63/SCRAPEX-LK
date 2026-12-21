@@ -23,45 +23,39 @@ st.markdown("""
 :root { --lime:#b7f34a; --yellow:#ffe45c; --ink:#101a16; --panel:#182820; --muted:#b9cbbd; }
 .stApp { background: radial-gradient(ellipse at 8% 0%,#344b23 0%,transparent 35%), linear-gradient(145deg,#0b1711,#13251a 55%,#101b16); color:#f4ffe9; font-family:'DM Sans',sans-serif; }
 
-/* Subtle 3D motion built into the background paint layer; page content stays above it */
+/* Animated background is painted on the app canvas, not over its content */
 .stApp {
-  position: relative;
-  overflow-x: hidden;
-  background-color: #07110e !important;
+  background: transparent !important;
+  color: #f4ffe9;
+  font-family: 'DM Sans',sans-serif;
+}
+[data-testid="stAppViewContainer"] {
+  background-color: #102018 !important;
   background-image:
-    radial-gradient(ellipse at 18% 24%, rgba(76,190,100,.22) 0%, transparent 30%),
-    radial-gradient(ellipse at 82% 18%, rgba(100,75,190,.18) 0%, transparent 27%),
-    radial-gradient(ellipse at 72% 78%, rgba(18,135,110,.20) 0%, transparent 32%),
-    radial-gradient(ellipse at 32% 88%, rgba(180,230,70,.10) 0%, transparent 27%),
-    repeating-linear-gradient( transparent 0 68px, rgba(155,220,150,.035) 69px 70px),
-    repeating-linear-gradient(90deg, transparent 0 68px, rgba(155,220,150,.035) 69px 70px),
-    linear-gradient(145deg,#0b1711 0%,#13251a 55%,#101b16 100%) !important;
-  background-size: 160% 160%, 170% 170%, 160% 160%, 170% 170%, 100% 100%, 100% 100%, 100% 100% !important;
-  background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 0, 0 0, 50% 50%;
-  animation: subtle3DWorld 32s ease-in-out infinite alternate;
+    radial-gradient(ellipse 48% 42% at 15% 18%, rgba(75,180,90,.34), transparent 100%),
+    radial-gradient(ellipse 42% 38% at 88% 20%, rgba(105,75,190,.28), transparent 100%),
+    radial-gradient(ellipse 48% 45% at 72% 82%, rgba(20,145,120,.28), transparent 100%),
+    radial-gradient(ellipse 38% 38% at 28% 88%, rgba(180,220,70,.16), transparent 100%),
+    linear-gradient(145deg,#0b1711 0%,#183326 52%,#101b2a 100%) !important;
+  background-size: 160% 160%, 170% 170%, 160% 160%, 170% 170%, 100% 100% !important;
+  background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 50% 50%;
+  animation: scrapexCanvasGlow 30s ease-in-out infinite alternate;
 }
-@keyframes subtle3DWorld {
-  0% {
-    background-position: 0% 10%, 100% 0%, 100% 90%, 0% 100%, 0 0, 0 0, 50% 50%;
-    filter: brightness(.96);
-  }
-  50% {
-    background-position: 42% 36%, 58% 24%, 66% 72%, 35% 62%, 0 0, 0 0, 50% 50%;
-    filter: brightness(1.04);
-  }
-  100% {
-    background-position: 100% 72%, 0% 100%, 0% 18%, 100% 0%, 0 0, 0 0, 50% 50%;
-    filter: brightness(.98);
-  }
+@keyframes scrapexCanvasGlow {
+  0% { background-position: 0% 10%, 100% 0%, 100% 90%, 0% 100%, 50% 50%; }
+  50% { background-position: 45% 38%, 55% 25%, 65% 72%, 35% 62%, 50% 50%; }
+  100% { background-position: 100% 75%, 0% 100%, 0% 15%, 100% 0%, 50% 50%; }
 }
-/* Keep Streamlit's normal content stacking and transparent canvas */
-[data-testid="stAppViewContainer"] > .main,
+/* Soft perspective grid is part of the canvas background only */
+[data-testid="stAppViewContainer"] > .main {
+  background: transparent !important;
+}
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"] {
   background: transparent !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .stApp { animation: none !important; }
+  [data-testid="stAppViewContainer"] { animation: none !important; }
 }
 [data-testid="stSidebar"] { background:linear-gradient(180deg,#17291d,#101b15); border-right:1px solid #54743b; }
 [data-testid="stSidebar"] * { color:#efffdf; }
