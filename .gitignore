@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Local data and secrets
+data/
+*.db
+*.sqlite
+.env
+.streamlit/secrets.toml
+
+# Tooling
+.pytest_cache/
+.mypy_cache/
+.coverage
+.DS_Store
+Thumbs.db
