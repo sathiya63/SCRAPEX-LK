@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from scrapex.database import database_connection, add_log
+from scrapex.database import database_connection, add_log\nfrom scrapex.auth import save_private_dataset, list_private_datasets, get_private_dataset, delete_private_dataset
 
 def init_tables():
     with database_connection() as c:
@@ -201,3 +201,71 @@ def show_smart_reports():
     quality=pd.DataFrame({"Column":df.columns,"Missing":[int(df[x].isna().sum()) for x in df.columns],"Unique":[int(df[x].nunique()) for x in df.columns]})
     st.metric("Rows included",len(df)); st.dataframe(quality,use_container_width=True,hide_index=True)
     st.download_button("Download professional PDF",pdf_bytes("SCRAPEX-LK Smart Data Report",lines,df.head(25)),"scrapex_smart_report.pdf","application/pdf",type="primary")
+
+def show_private_workspace(user):
+    """A private dataset workspace; every query is scoped to the signed-in user ID."""
+    heading("My Private Workspace", "Save and revisit your own datasets. Only your signed-in account can retrieve these records.")
+    user_id = int(user["id"])
+    uploaded = st.file_uploader("Upload a private CSV / Excel / JSON dataset", type=["csv", "xlsx", "xls", "json"], key="private_upload")
+    if uploaded is not None:
+        try:
+            frame = read_upload(uploaded)
+            if frame.empty:
+                st.warning("This dataset is empty.")
+            else:
+                st.caption(f"{len(frame):,} rows · {len(frame.columns):,} columns")
+                st.dataframe(frame.head(30), use_container_width=True, hide_index=True)
+                title = st.text_input("Name this private dataset", value=uploaded.name, key="private_dataset_title")
+                payload = frame.to_json(orient="records", date_format="iso")
+                if len(payload.encode("utf-8")) > 2_000_000:
+                    st.error("For this demo, each saved dataset must be 2 MB or smaller.")
+                elif st.button("Save to my private workspace", type="primary"):
+                    if not title.strip():
+                        st.error("Enter a dataset name.")
+                    else:
+                        save_private_dataset(user_id, title.strip()[:120], payload, len(frame))
+                        st.success("Saved to your account's private workspace.")
+                        st.rerun()
+        except Exception as exc:
+            st.error(f"Could not read this file: {exc}")
+
+    st.divider()
+    st.subheader("My saved datasets")
+    items = list_private_datasets(user_id)
+    if not items:
+        st.info("You have not saved any private datasets yet.")
+        return
+    labels = {f'{item["title"]} · {item["row_count"]:,} rows · #{item["id"]}': int(item["id"]) for item in items}
+    selected_label = st.selectbox("Choose one of your saved datasets", list(labels))
+    dataset = get_private_dataset(user_id, labels[selected_label])
+    if dataset is None:
+        st.error("Dataset not found in your account.")
+        return
+    try:
+        frame = pd.read_json(io.StringIO(dataset["data_json"]))
+    except Exception as exc:
+        st.error(f"Could not open saved dataset: {exc}")
+        return
+    st.caption(f"Saved: {dataset['created_at']} · {len(frame):,} rows")
+    st.dataframe(frame.head(200), use_container_width=True, hide_index=True)
+    nums = numeric_cols(frame)
+    cats = [col for col in frame.columns if col not in nums and frame[col].nunique(dropna=True) <= 30]
+    left, right = st.columns(2)
+    with left:
+        if nums:
+            numeric = st.selectbox("Numeric chart", nums, key="private_numeric")
+            st.plotly_chart(px.histogram(frame, x=numeric, title=f"Distribution: {numeric}"), use_container_width=True)
+        else:
+            st.info("No numeric columns available for a histogram.")
+    with right:
+        if cats:
+            category = st.selectbox("Category chart", cats, key="private_category")
+            counts = frame[category].fillna("Missing").astype(str).value_counts().rename_axis(category).reset_index(name="Rows")
+            st.plotly_chart(px.pie(counts, names=category, values="Rows", hole=.35), use_container_width=True)
+        else:
+            st.info("No suitable category column available for a pie chart.")
+    st.download_button("Download my dataset as CSV", frame.to_csv(index=False).encode("utf-8"), "my_private_dataset.csv", "text/csv")
+    if st.button("Delete this private dataset", type="secondary"):
+        if delete_private_dataset(user_id, int(dataset["id"])):
+            st.success("Dataset deleted from your account.")
+            st.rerun()
