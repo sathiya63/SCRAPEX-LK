@@ -204,7 +204,7 @@ elif page == "CSV / Excel Analyzer":
 elif page == "Business Intelligence":
     show_business_intelligence()
 elif page == "Price Tracker":
-    show_price_tracker()
+    show_price_tracker(current_user)
 elif page == "Public Datasets":
     show_public_datasets()
 elif page == "Smart Reports":
