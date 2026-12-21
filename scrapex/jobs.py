@@ -105,23 +105,23 @@ VACANCIES = [
 ]
 
 COMPANIES = [
-    {"company":"Data Tune (DTLinux)","specialty":"Web data collection, scraping, data mining, analytics and dashboards","phone":"+94 77 794 0449","address":"555/24, Elhenwatta, Ranmuthugala Road, Kadawatha 11850","url":"https://dtlinux.com/"},
-    {"company":"Innodata Lanka (Pvt) Ltd","specialty":"Data operations, content processing and IT/BPO services","phone":"+94 11 748 7800","address":"Dawasa Building, 5 Mihindu Mawatha, Colombo 10","url":"https://innodata.com/"},
-    {"company":"Uzabase Sri Lanka","specialty":"Business research, data compilation and information services","phone":"+94 11 230 7922","address":"Level 17, Access Tower II, 278/4 Union Place, Colombo 02","url":"https://www.uzabase.com/"},
-    {"company":"Cogniata","specialty":"Data science, BI, analytics, API integration and data scraping","phone":"+94 76 558 1023","address":"4/1 De Fonseka Place, Colombo 04","url":"https://cogniata.com/"},
-    {"company":"OCTAVE – John Keells Group","specialty":"Advanced analytics and data solutions","phone":"+94 77 206 7512","address":"Level 26, 278 Union Place, Colombo 02","url":"https://www.keells.com/"},
-    {"company":"Kainovation Technologies","specialty":"Data engineering, analytics/BI, AI/ML and automation","phone":"+94 77 787 2366","address":"26A Rudra Mawatha, Colombo 06","url":"https://kainovation.com/"},
-    {"company":"Fortude","specialty":"Enterprise data, analytics, automation and AI solutions","phone":"+94 11 453 1531","address":"146 Kynsey Road, Colombo 07","url":"https://www.fortude.co/"},
-    {"company":"Altria Consulting (Pvt) Ltd","specialty":"Data analytics, BI, data engineering and IT consulting","phone":"+94 11 250 3305","address":"98/3 Sri Sambuddhathva Jayanthi Mawatha, Colombo 05","url":"https://www.altria.lk/"},
-    {"company":"dinesQL (Pvt) Ltd","specialty":"Database platforms, SQL, Azure data and Power BI","phone":"+94 77 739 5871","address":"Level 12, Parkland Building, 33 Park Street, Colombo 02","url":"https://dinesql.com/"},
-    {"company":"Zkewed","specialty":"Data analytics, BI dashboards and data engineering","phone":"+94 77 734 6324","address":"430/4 Bodhiya Road, Colombo 10","url":"https://zkewed.com/"},
-    {"company":"POTENZA","specialty":"Data & analytics, automation, SAP and AI","phone":"+94 11 257 6384","address":"Level 5, 324 Galle Road, Colombo 03","url":"https://potenza.global/"},
-    {"company":"Enso Corporation (Pvt) Ltd","specialty":"Business intelligence, data analytics and Qlik solutions","phone":"+94 76 817 2404","address":"5/2 Sri Wickrama Mawatha, Wattala 11300","url":"https://ensocorporation.com/"},
-    {"company":"Axiata Digital Labs","specialty":"Data analytics, big data, AI/ML and software engineering","phone":"+94 11 747 0800","address":"Level 9, Butani Capital Tower, 149 Kirulapone Avenue, Colombo 05","url":"https://www.axiatalabs.com/"},
-    {"company":"Virtusa Sri Lanka","specialty":"IT engineering, data and digital technology services","phone":"+94 11 460 5500","address":"752 Dr Danister De Silva Mawatha, Colombo 09","url":"https://www.virtusa.com/"},
-    {"company":"N-able Private Limited","specialty":"Enterprise IT, data/analytics, automation and cloud services","phone":"+94 11 462 5000","address":"36 Sir Razik Fareed Mawatha, Colombo 01","url":"https://n-able.biz/"},
-    {"company":"EFutures","specialty":"Software engineering, AI, cloud and data engineering","phone":"+94 11 784 2542","address":"40/16 Bullers Lane, Colombo 07","url":"https://www.efuturesworld.com/"},
-    {"company":"Moody's Analytics Sri Lanka","specialty":"Financial research, information and analytics operations","phone":"+94 11 235 6000","address":"World Trade Center, Bank of Ceylon Mawatha, Colombo 01","url":"https://www.moodys.com/"},
+    {"company":"Data Tune (DTLinux)","specialty":"Web data collection, scraping, data mining, analytics and dashboards","phone":"+94 77 794 0449","address":"555/24, Elhenwatta, Ranmuthugala Road, Kadawatha 11850"},
+    {"company":"Innodata Lanka (Pvt) Ltd","specialty":"Data operations, content processing and IT/BPO services","phone":"+94 11 748 7800","address":"Dawasa Building, 5 Mihindu Mawatha, Colombo 10"},
+    {"company":"Uzabase Sri Lanka","specialty":"Business research, data compilation and information services","phone":"+94 11 230 7922","address":"Level 17, Access Tower II, 278/4 Union Place, Colombo 02"},
+    {"company":"Cogniata","specialty":"Data science, BI, analytics, API integration and data scraping","phone":"+94 76 558 1023","address":"4/1 De Fonseka Place, Colombo 04"},
+    {"company":"OCTAVE – John Keells Group","specialty":"Advanced analytics and data solutions","phone":"+94 77 206 7512","address":"Level 26, 278 Union Place, Colombo 02"},
+    {"company":"Kainovation Technologies","specialty":"Data engineering, analytics/BI, AI/ML and automation","phone":"+94 77 787 2366","address":"26A Rudra Mawatha, Colombo 06"},
+    {"company":"Fortude","specialty":"Enterprise data, analytics, automation and AI solutions","phone":"+94 11 453 1531","address":"146 Kynsey Road, Colombo 07"},
+    {"company":"Altria Consulting (Pvt) Ltd","specialty":"Data analytics, BI, data engineering and IT consulting","phone":"+94 11 250 3305","address":"98/3 Sri Sambuddhathva Jayanthi Mawatha, Colombo 05"},
+    {"company":"dinesQL (Pvt) Ltd","specialty":"Database platforms, SQL, Azure data and Power BI","phone":"+94 77 739 5871","address":"Level 12, Parkland Building, 33 Park Street, Colombo 02"},
+    {"company":"Zkewed","specialty":"Data analytics, BI dashboards and data engineering","phone":"+94 77 734 6324","address":"430/4 Bodhiya Road, Colombo 10"},
+    {"company":"POTENZA","specialty":"Data & analytics, automation, SAP and AI","phone":"+94 11 257 6384","address":"Level 5, 324 Galle Road, Colombo 03"},
+    {"company":"Enso Corporation (Pvt) Ltd","specialty":"Business intelligence, data analytics and Qlik solutions","phone":"+94 76 817 2401","address":"5/2 Sri Wickrama Mawatha, Wattala 11300"},
+    {"company":"Axiata Digital Labs","specialty":"Data analytics, big data, AI/ML and software engineering","phone":"+94 11 747 0800","address":"Level 9, Butani Capital Tower, 149 Kirulapone Avenue, Colombo 05"},
+    {"company":"Virtusa Sri Lanka","specialty":"IT engineering, data and digital technology services","phone":"+94 11 460 5500","address":"752 Dr Danister De Silva Mawatha, Colombo 09"},
+    {"company":"N-able Private Limited","specialty":"Enterprise IT, data/analytics, automation and cloud services","phone":"+94 11 462 5000","address":"36 Sir Razik Fareed Mawatha, Colombo 01"},
+    {"company":"EFutures","specialty":"Software engineering, AI, cloud and data engineering","phone":"+94 11 784 2542","address":"40/16 Bullers Lane, Colombo 07"},
+    {"company":"Moody's Analytics Sri Lanka","specialty":"Financial research, information and analytics operations","phone":"+94 11 235 6000","address":"World Trade Center, Bank of Ceylon Mawatha, Colombo 01"},
 ]
 
 def show_sri_lanka_jobs() -> None:
@@ -162,5 +162,4 @@ def show_sri_lanka_jobs() -> None:
                 st.write(company["specialty"])
                 st.write("**Phone:** " + company["phone"])
                 st.write("**Address:** " + company["address"])
-                st.markdown(f'[Company website]({company["url"]})')
         st.caption("Phone numbers and addresses are public directory details; call to confirm the correct department and ask whether relevant vacancies are available.")
