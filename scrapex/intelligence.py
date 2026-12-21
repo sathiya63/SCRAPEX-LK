@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from scrapex.database import database_connection, add_log\nfrom scrapex.auth import save_private_dataset, list_private_datasets, get_private_dataset, delete_private_dataset
+from scrapex.database import database_connection, add_log
+from scrapex.auth import save_private_dataset, list_private_datasets, get_private_dataset, delete_private_dataset
 
 def init_tables():
     with database_connection() as c:
