@@ -8,6 +8,7 @@ from scrapex.scraper import parse_book_card, parse_price
 class ScraperParsingTests(unittest.TestCase):
     def test_parse_price(self):
         self.assertEqual(parse_price("£51.77"), 51.77)
+        self.assertEqual(parse_price("Â£51.77"), 51.77)
 
     def test_parse_book_card(self):
         html = """
