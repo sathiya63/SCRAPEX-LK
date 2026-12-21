@@ -7,7 +7,6 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from scrapex.database import database_connection, add_log
-from scrapex.auth import save_private_dataset, list_private_datasets, get_private_dataset, delete_private_dataset
 
 def init_tables():
     with database_connection() as c:
@@ -58,7 +57,10 @@ def pdf_bytes(title, lines, frame=None):
     doc.build(story); return out.getvalue()
 
 def show_analyzer():
-    heading("Smart CSV / Excel Analyzer","Upload a dataset and explore quality, patterns and charts.")
+    heading("Smart CSV / Excel Analyzer","Upload a dataset and explore quality, patterns and charts. Files are session-only.")
+    if st.button("🧹 Clear uploaded file / start fresh", key="clear_analyzer"):
+        st.session_state.pop("smart_analyzer", None)
+        st.rerun()
     f=st.file_uploader("Upload CSV, Excel or JSON",type=["csv","xlsx","xls","json"],key="smart_analyzer")
     if not f: st.info("Upload a file to start. Your file is not automatically published."); return
     try: df=read_upload(f)
@@ -89,7 +91,10 @@ def show_analyzer():
     st.download_button("Download analysis PDF",pdf_bytes("SCRAPEX-LK Dataset Analysis",report,quality),"scrapex_analysis.pdf","application/pdf")
 
 def show_business_intelligence():
-    heading("Business Intelligence","Analyze sales, revenue, costs and profit from a business dataset.")
+    heading("Business Intelligence","Analyze sales, revenue, costs and profit from a business dataset. Files are session-only.")
+    if st.button("🧹 Clear uploaded file / start fresh", key="clear_business"):
+        st.session_state.pop("business_data", None)
+        st.rerun()
     f=st.file_uploader("Upload business CSV / Excel",type=["csv","xlsx","xls"],key="business_data")
     if not f: st.info("Suggested columns: date, product, sales, revenue, cost, profit, customer."); return
     try: df=read_upload(f)
@@ -191,7 +196,10 @@ def show_public_datasets():
                 st.download_button("Download CSV",frame.to_csv(index=False).encode(),f"dataset_{int(item.id)}.csv","text/csv",key=f"public_download_{int(item.id)}")
 
 def show_smart_reports():
-    heading("Smart Report Generator","Create downloadable PDF summaries from saved or uploaded data.")
+    heading("Smart Report Generator","Create downloadable PDF summaries from uploaded data. Files are session-only.")
+    if st.button("🧹 Clear uploaded file / start fresh", key="clear_report"):
+        st.session_state.pop("report_data", None)
+        st.rerun()
     mode=st.radio("Report source",["Stored SCRAPEX products","Upload CSV / Excel"],horizontal=True)
     if mode=="Stored SCRAPEX products":
         from scrapex.database import load_products
