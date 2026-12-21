@@ -112,6 +112,7 @@ def show_business_intelligence():
 
 def show_price_tracker():
     heading("Business Price Tracker","Record dated prices and compare changes over time.")
+    st.warning("This demo tracker uses a shared app database. Price entries may be visible to other visitors of this app. Do not enter confidential or private business information.")
     init_tables()
     with st.form("price_entry"):
         a,b,c=st.columns(3)
