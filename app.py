@@ -3,7 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from scrapex.database import add_log, initialize_database
+from scrapex.database import add_log, initialize_database\nfrom scrapex.auth import initialize_auth_tables, create_account, authenticate
 from scrapex.scraper import ScrapeError, scrape_books
 from scrapex.intelligence import (
     show_analyzer,
