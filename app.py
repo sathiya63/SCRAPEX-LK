@@ -3,7 +3,8 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from scrapex.database import add_log, initialize_database\nfrom scrapex.auth import initialize_auth_tables, create_account, authenticate
+from scrapex.database import add_log, initialize_database
+from scrapex.auth import initialize_auth_tables, create_account, authenticate
 from scrapex.scraper import ScrapeError, scrape_books
 from scrapex.intelligence import (
     show_analyzer,
@@ -11,6 +12,7 @@ from scrapex.intelligence import (
     show_price_tracker,
     show_public_datasets,
     show_smart_reports,
+    show_private_workspace,
 )
 
 st.set_page_config(
@@ -47,9 +49,56 @@ st.markdown(
 )
 
 initialize_database()
+initialize_auth_tables()
+
+# Account gate: all workspace pages require a successful sign-in.
+if "scrapex_user" not in st.session_state:
+    st.markdown("## 🕸️ SCRAPEX-LK")
+    st.markdown("### Sign in or create your account")
+    st.caption("Create a username and a strong password to access your private dataset workspace.")
+
+    login_tab, register_tab = st.tabs(["Sign in", "Create account"])
+
+    with login_tab:
+        with st.form("scrapex_login"):
+            login_username = st.text_input("Username", key="login_username")
+            login_password = st.text_input("Password", type="password", key="login_password")
+            login_submit = st.form_submit_button("Sign in", type="primary", use_container_width=True)
+        if login_submit:
+            user = authenticate(login_username, login_password)
+            if user:
+                st.session_state["scrapex_user"] = user
+                st.rerun()
+            else:
+                st.error("Username or password is incorrect.")
+
+    with register_tab:
+        with st.form("scrapex_register"):
+            new_username = st.text_input("Choose a username (3–32 characters)", key="new_username")
+            new_password = st.text_input("Choose a password (at least 12 characters)", type="password", key="new_password")
+            confirm_password = st.text_input("Confirm password", type="password", key="confirm_password")
+            register_submit = st.form_submit_button("Create account", type="primary", use_container_width=True)
+        if register_submit:
+            if new_password != confirm_password:
+                st.error("The passwords do not match.")
+            else:
+                ok, message = create_account(new_username, new_password)
+                if ok:
+                    st.success(message + " Please use the Sign in tab.")
+                else:
+                    st.error(message)
+
+    st.info(
+        "This demo does not yet provide email verification or password recovery. "
+        "Use a unique password and do not reuse one from another service."
+    )
+    st.stop()
+
+current_user = st.session_state["scrapex_user"]
 
 PAGES = [
     "Overview",
+    "My Private Workspace",
     "CSV / Excel Analyzer",
     "Business Intelligence",
     "Price Tracker",
@@ -61,10 +110,15 @@ PAGES = [
 with st.sidebar:
     st.markdown("## 🕸️ SCRAPEX-LK")
     st.caption("Web Data Intelligence Platform")
+    st.caption(f"Signed in as: {current_user['username']}")
+    if st.button("Sign out", use_container_width=True):
+        st.session_state.pop("scrapex_user", None)
+        st.rerun()
+    st.divider()
     page = st.radio("WORKSPACE", PAGES, label_visibility="collapsed")
     st.divider()
-    st.caption("Upload your own CSV, Excel or JSON files to begin analysing.")
-    st.caption("Version 2.0 · Community Data Tools")
+    st.caption("Your saved datasets in My Private Workspace are scoped to your account.")
+    st.caption("Version 2.1 · Accounts & Private Workspace")
 
 
 def header(title: str, subtitle: str) -> None:
@@ -82,8 +136,8 @@ def show_overview() -> None:
     st.markdown("### Start with your own data")
     st.write(
         "Upload a CSV, Excel or JSON file in **CSV / Excel Analyzer**. "
-        "The analysis is performed on the file you upload for your current session; "
-        "your uploaded file is not automatically added to the public dataset library."
+        "For datasets you want to keep in your account, use **My Private Workspace**. "
+        "Files uploaded to the Analyzer are not automatically saved or published."
     )
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -91,31 +145,32 @@ def show_overview() -> None:
     with c2:
         st.markdown('<div class="feature"><h3>💼 Business Insights</h3><p>Review sales, revenue, costs, categories and time-based trends.</p></div>', unsafe_allow_html=True)
     with c3:
-        st.markdown('<div class="feature"><h3>📈 Price Tracking</h3><p>Record price observations and compare changes over time.</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature"><h3>🔒 Private Workspace</h3><p>Save and revisit your own datasets under your account.</p></div>', unsafe_allow_html=True)
     st.divider()
     st.markdown("### Available tools")
     st.write(
+        "- **My Private Workspace:** save, view, download and delete your account's own datasets.\n"
         "- **CSV / Excel Analyzer:** upload CSV, XLSX, XLS or JSON files for data-quality checks and visualisations.\n"
         "- **Business Intelligence:** analyse numeric business data, group results and view trend estimates.\n"
-        "- **Price Tracker:** record and chart dated price observations.\n"
-        "- **Public Datasets:** voluntarily publish datasets that are safe to share, or explore community uploads.\n"
-        "- **Smart Reports:** create downloadable PDF reports from your own uploaded files.\n"
-        "- **Scrape Books (Demo):** an optional demonstration using the public Books to Scrape training catalogue."
+        "- **Price Tracker:** record price observations (shared demo data).\n"
+        "- **Public Datasets:** intentionally publish datasets for other visitors.\n"
+        "- **Smart Reports:** create downloadable PDF reports from uploaded files.\n"
+        "- **Scrape Books (Demo):** optional sample catalogue demonstration."
     )
-    st.info(
-        "Privacy note: uploaded files in the Analyzer, Business Intelligence and Smart Reports "
-        "are processed for the current session and are not automatically published. "
-        "Only use the Public Datasets page when you intentionally want to share a dataset."
+    st.warning(
+        "The Private Workspace is account-scoped, but this is still a demo service. "
+        "Public Datasets and Price Tracker remain shared with app visitors. "
+        "Do not upload highly sensitive or confidential information."
     )
-    if st.button("Open CSV / Excel Analyzer", type="primary", use_container_width=True):
-        st.session_state["workspace_page"] = "CSV / Excel Analyzer"
+    if st.button("Open My Private Workspace", type="primary", use_container_width=True):
+        st.session_state["workspace_page"] = "My Private Workspace"
         st.rerun()
 
 
 def show_scraper() -> None:
     header(
         "Books to Scrape — Demo",
-        "An optional sample-data demonstration. This is separate from analysing your own uploaded files.",
+        "An optional sample-data demonstration, separate from your uploaded datasets.",
     )
     st.warning(
         "This demo only collects sample catalogue data from the public Books to Scrape training website. "
@@ -137,12 +192,13 @@ def show_scraper() -> None:
                 st.error(f"Unexpected error: {exc}")
 
 
-# Support the Overview button without changing Streamlit's normal navigation.
 if st.session_state.get("workspace_page"):
     page = st.session_state.pop("workspace_page")
 
 if page == "Overview":
     show_overview()
+elif page == "My Private Workspace":
+    show_private_workspace(current_user)
 elif page == "CSV / Excel Analyzer":
     show_analyzer()
 elif page == "Business Intelligence":
@@ -157,6 +213,6 @@ elif page == "Scrape Books (Demo)":
     show_scraper()
 
 st.markdown(
-    '<p class="muted">SCRAPEX-LK · Independent data analysis tools for learning, exploration and community use.</p>',
+    '<p class="muted">SCRAPEX-LK · Independent data analysis tools for learning, exploration and portfolio demonstration.</p>',
     unsafe_allow_html=True,
 )
