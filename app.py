@@ -22,6 +22,75 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 :root { --lime:#b7f34a; --yellow:#ffe45c; --ink:#101a16; --panel:#182820; --muted:#b9cbbd; }
 .stApp { background: radial-gradient(ellipse at 8% 0%,#344b23 0%,transparent 35%), linear-gradient(145deg,#0b1711,#13251a 55%,#101b16); color:#f4ffe9; font-family:'DM Sans',sans-serif; }
+
+/* Full-page cinematic 3D data-world background */
+.stApp {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  background: #07110e !important;
+}
+.stApp::before {
+  content: "";
+  position: fixed;
+  inset: -18%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(76, 190, 100, .30), transparent 27%),
+    radial-gradient(ellipse at 82% 18%, rgba(100, 65, 190, .25), transparent 25%),
+    radial-gradient(ellipse at 70% 78%, rgba(18, 135, 110, .24), transparent 30%),
+    radial-gradient(ellipse at 35% 85%, rgba(180, 230, 70, .13), transparent 25%),
+    linear-gradient(135deg, #07110e 0%, #10231d 48%, #090f1c 100%);
+  background-size: 150% 150%;
+  animation: dataNebulaDrift 22s ease-in-out infinite alternate;
+  transform: translate3d(0,0,0) scale(1.04);
+}
+.stApp::after {
+  content: "";
+  position: fixed;
+  left: -25%;
+  right: -25%;
+  bottom: -34vh;
+  height: 78vh;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: center top;
+  transform: perspective(520px) rotateX(61deg);
+  background-image:
+    linear-gradient(rgba(150, 232, 103, .23) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150, 232, 103, .20) 1px, transparent 1px);
+  background-size: 58px 58px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 75%, transparent 100%);
+  animation: cyberGridFlow 13s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(119, 226, 100, .18));
+}
+@keyframes dataNebulaDrift {
+  0% { background-position: 0% 20%; filter: hue-rotate(0deg) brightness(.88); }
+  50% { background-position: 65% 55%; filter: hue-rotate(13deg) brightness(1.08); }
+  100% { background-position: 100% 80%; filter: hue-rotate(-9deg) brightness(.94); }
+}
+@keyframes cyberGridFlow {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 116px, 116px 0; }
+}
+/* Keep the app controls and content above the animated background */
+[data-testid="stAppViewContainer"] > .main,
+[data-testid="stSidebar"] {
+  position: relative;
+  z-index: 1;
+}
+[data-testid="stSidebar"] { z-index: 2; }
+[data-testid="stAppViewContainer"] > .main {
+  background: transparent !important;
+}
+@media (max-width: 700px) {
+  .stApp::after { opacity: .48; background-size: 42px 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp::before, .stApp::after { animation: none !important; }
+}
 [data-testid="stSidebar"] { background:linear-gradient(180deg,#17291d,#101b15); border-right:1px solid #54743b; }
 [data-testid="stSidebar"] * { color:#efffdf; }
 .hero { position:relative; overflow:hidden; padding:30px 32px; border:1px solid #a4d94b; border-radius:24px; background:linear-gradient(120deg,rgba(174,230,63,.22),rgba(255,224,76,.12),rgba(26,65,42,.9)); box-shadow:0 18px 42px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22); transform:perspective(900px) rotateX(1deg); margin:8px 0 22px; }
