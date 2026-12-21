@@ -1,28 +1,38 @@
 # SCRAPEX-LK — Web Data Intelligence Platform
 
-SCRAPEX-LK is a learning-focused web data collection and analytics platform built as a portfolio project. It demonstrates responsible web scraping, structured data storage, data exploration, visual analytics and export workflows.
+SCRAPEX-LK is a community-friendly data analysis workspace. Each visitor can bring their own CSV, Excel or JSON dataset and explore it using interactive charts, data-quality checks, business summaries and downloadable reports.
 
-## Features
+## Main features
 
-- **Smart CSV / Excel Analyzer:** data quality checks, missing and duplicate detection, distributions, category charts and PDF reports.
-- **Business Intelligence:** sales and revenue summaries, category breakdowns, time trends and simple data-based estimates.
-- **Price Tracker:** record and import dated prices, visualize price history and calculate price changes.
-- **Public Dataset Library:** publish and browse opted-in community datasets with CSV downloads (demo limits apply).
-- **Smart Reports:** downloadable PDF summaries for stored or uploaded datasets.
-- **Excel support:** import and analyze `.xlsx` files.
+- **CSV / Excel Analyzer:** upload CSV, XLSX, XLS or JSON; inspect rows and columns, missing values, duplicates, numeric distributions and category breakdowns; download cleaned CSV and PDF analysis.
+- **Business Intelligence:** upload business data to review totals, averages, grouped results, time trends and simple trend estimates.
+- **Price Tracker:** record dated product or service prices, import historical observations and chart price changes.
+- **Public Dataset Library:** optionally publish datasets for other visitors to explore and download. Only publish data you have permission to share and which contains no personal or confidential information.
+- **Smart Reports:** generate PDF summaries from an uploaded dataset.
+- **Books to Scrape demo:** optional sample scraper for learning. It is separate from visitors' own uploaded data.
 
-- **Catalogue scraper:** collects book title, price, rating, stock status, category and product URL from the public [Books to Scrape](https://books.toscrape.com/) training website.
-- **Dashboard:** overview metrics and interactive charts.
-- **SQLite database:** stores collected records and activity logs locally.
-- **Data import:** imports CSV and JSON datasets.
-- **Data explorer:** search and filter stored records.
-- **Exports:** download filtered datasets as CSV or JSON.
-- **Activity logs:** review scraper and import history.
-- **Tests:** basic unit tests for parsing logic.
+## Using the website
+
+1. Open the SCRAPEX-LK website.
+2. Choose **CSV / Excel Analyzer**.
+3. Upload a CSV, Excel or JSON file.
+4. Review the dataset preview, quality summary and charts.
+5. Download the cleaned CSV or PDF analysis if needed.
+6. For business-specific metrics, open **Business Intelligence** and upload the relevant business dataset.
+7. Use **Smart Reports** to create a PDF summary.
+
+There is no requirement to use the Books to Scrape demo or its sample data to analyse a personal dataset.
+
+## Data and privacy notes
+
+- Files uploaded to the Analyzer, Business Intelligence and Smart Reports are processed for the current session and are not automatically published to the community library.
+- The Public Dataset Library is an intentional sharing feature. Published datasets can be viewed by other visitors to the same running app. Do not publish personal, identifying, confidential or restricted data.
+- The demo Price Tracker stores observations in the app database. The hosted demo does not provide individual user accounts or private workspaces, so do not enter sensitive commercial information.
+- The hosted free Streamlit instance may restart or rebuild. Local SQLite data should be treated as temporary; use managed persistent storage and access controls before relying on it for important or private records.
 
 ## Technology
 
-Python · Streamlit · Requests · BeautifulSoup · Pandas · Plotly · SQLite · Pytest-compatible unittest
+Python · Streamlit · Requests · BeautifulSoup · Pandas · Plotly · SQLite · ReportLab · NumPy
 
 ## Run locally (Windows PowerShell)
 
@@ -59,34 +69,15 @@ python -m unittest discover -s tests -v
 ## Deploy online with Streamlit Community Cloud
 
 1. Sign in to Streamlit Community Cloud using GitHub.
-2. Create a new app and select this repository.
-3. Set the branch to `main` and the main file path to `app.py`.
-4. Deploy.
+2. Select this repository, branch `main`, and main file `app.py`.
+3. Deploy or wait for the connected app to rebuild after a commit.
 
-The hosted app can be accessed through its Streamlit URL while your personal computer is switched off. The SQLite database on a free hosted instance should be treated as temporary storage; the instance may restart or rebuild and local files may not persist. For durable multi-user production storage, configure a managed database before relying on it for important records. The public dataset library is shared through the same running app instance; this demo does not provide user accounts, dataset ownership controls or permanent hosted storage.
+The hosted demo is not a production multi-user system: it does not currently include user accounts, private dataset ownership, role-based access or guaranteed permanent storage. Add authenticated accounts, per-user storage and managed database access controls before using it for sensitive or business-critical data.
 
 ## Responsible use
 
-This project uses the Books to Scrape training website and is intended for education and demonstration. Keep requests moderate, respect each website's terms and robots guidance, and do not attempt to bypass logins, paywalls, rate limits, CAPTCHAs or other access controls. Only collect data you are permitted to access.
-
-## Project structure
-
-```text
-SCRAPEX-LK/
-├── app.py
-├── requirements.txt
-├── scrapex/
-│   ├── __init__.py
-│   ├── database.py
-│   └── scraper.py
-└── tests/
-    └── test_scraper.py
-```
+Only upload data you are allowed to use. Only publish data you have permission to share. Respect website terms, robots guidance, rate limits and privacy requirements. Do not attempt to bypass logins, paywalls, CAPTCHAs or other access controls.
 
 ## Project status
 
-Version 1.1.0 — expanded analytics demo release.
-
-## License
-
-MIT
+Version 2.0 — user-upload-first community analytics release.
