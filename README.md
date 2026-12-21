@@ -1,38 +1,43 @@
 # SCRAPEX-LK — Web Data Intelligence Platform
 
-SCRAPEX-LK is a community-friendly data analysis workspace. Each visitor can bring their own CSV, Excel or JSON dataset and explore it using interactive charts, data-quality checks, business summaries and downloadable reports.
+SCRAPEX-LK is a data analysis workspace where visitors can create an account, sign in and keep their own saved datasets in a private, account-scoped workspace.
+
+## Accounts and private workspace
+
+- Register with a unique username and a password of at least 12 characters.
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes, not plaintext.
+- **My Private Workspace** lets a signed-in user upload CSV, Excel or JSON data, save it to their account, view charts, download it or delete it.
+- Private dataset reads, listings and deletes are filtered by the signed-in account ID.
+- This demo currently has no email verification, password reset, account recovery, two-factor authentication or account deletion feature. Keep your password safe and do not reuse a password from another service.
 
 ## Main features
 
 - **CSV / Excel Analyzer:** upload CSV, XLSX, XLS or JSON; inspect rows and columns, missing values, duplicates, numeric distributions and category breakdowns; download cleaned CSV and PDF analysis.
 - **Business Intelligence:** upload business data to review totals, averages, grouped results, time trends and simple trend estimates.
-- **Price Tracker:** record dated product or service prices, import historical observations and chart price changes.
-- **Public Dataset Library:** optionally publish datasets for other visitors to explore and download. Only publish data you have permission to share and which contains no personal or confidential information.
+- **Price Tracker:** record dated product or service prices, import historical observations and chart price changes. This demo tracker is shared by app visitors; do not enter confidential information.
+- **Public Dataset Library:** intentionally publish datasets for other visitors to explore and download. Only publish data you have permission to share and which contains no personal or confidential information.
 - **Smart Reports:** generate PDF summaries from an uploaded dataset.
-- **Books to Scrape demo:** optional sample scraper for learning. It is separate from visitors' own uploaded data.
+- **Books to Scrape demo:** optional sample scraper for learning.
 
 ## Using the website
 
-1. Open the SCRAPEX-LK website.
-2. Choose **CSV / Excel Analyzer**.
-3. Upload a CSV, Excel or JSON file.
-4. Review the dataset preview, quality summary and charts.
-5. Download the cleaned CSV or PDF analysis if needed.
-6. For business-specific metrics, open **Business Intelligence** and upload the relevant business dataset.
-7. Use **Smart Reports** to create a PDF summary.
+1. Create an account or sign in.
+2. Open **My Private Workspace** to upload and save a dataset privately to your account.
+3. Select a saved dataset to preview it, view available charts, download it or delete it.
+4. Use **CSV / Excel Analyzer**, **Business Intelligence** and **Smart Reports** for session-based analysis of files you upload on those pages.
+5. Use **Public Datasets** only when you deliberately want to share data with other visitors.
 
-There is no requirement to use the Books to Scrape demo or its sample data to analyse a personal dataset.
+## Important security and storage limitations
 
-## Data and privacy notes
+This is an educational demo, not a production-grade secure data hosting service. The private workspace separates dataset access by account in the application, but the current SQLite database is not encrypted at rest and is stored on the same app server. The hosted free Streamlit instance may restart or rebuild, so database records may be temporary or lost. There is no email verification, password recovery, multi-factor authentication, administrative moderation or formal security audit.
 
-- Files uploaded to the Analyzer, Business Intelligence and Smart Reports are processed for the current session and are not automatically published to the community library.
-- The Public Dataset Library is an intentional sharing feature. Published datasets can be viewed by other visitors to the same running app. Do not publish personal, identifying, confidential or restricted data.
-- The demo Price Tracker stores observations in the app database. The hosted demo does not provide individual user accounts or private workspaces, so do not enter sensitive commercial information.
-- The hosted free Streamlit instance may restart or rebuild. Local SQLite data should be treated as temporary; use managed persistent storage and access controls before relying on it for important or private records.
+Before storing important, confidential or commercially sensitive data, the project needs a managed persistent database, encryption at rest, secure session management, rate limiting, account recovery, backups, monitoring and an independent security review. Do not upload highly sensitive personal, financial, health or confidential business records to this demo.
+
+Files uploaded to the Analyzer, Business Intelligence and Smart Reports are processed for the current session and are not automatically published. The Public Dataset Library and Price Tracker are shared features, not private account storage.
 
 ## Technology
 
-Python · Streamlit · Requests · BeautifulSoup · Pandas · Plotly · SQLite · ReportLab · NumPy
+Python · Streamlit · Requests · BeautifulSoup · Pandas · Plotly · SQLite · ReportLab · NumPy · Python hashlib PBKDF2
 
 ## Run locally (Windows PowerShell)
 
@@ -72,7 +77,7 @@ python -m unittest discover -s tests -v
 2. Select this repository, branch `main`, and main file `app.py`.
 3. Deploy or wait for the connected app to rebuild after a commit.
 
-The hosted demo is not a production multi-user system: it does not currently include user accounts, private dataset ownership, role-based access or guaranteed permanent storage. Add authenticated accounts, per-user storage and managed database access controls before using it for sensitive or business-critical data.
+For a real multi-user production service, migrate away from the demo SQLite file to a managed database with user-level access controls, persistent encrypted storage and backups. Configure secrets outside the repository and conduct a security review before launch.
 
 ## Responsible use
 
@@ -80,4 +85,4 @@ Only upload data you are allowed to use. Only publish data you have permission t
 
 ## Project status
 
-Version 2.0 — user-upload-first community analytics release.
+Version 2.1 — account registration and account-scoped private dataset workspace (demo).
