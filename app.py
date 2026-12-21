@@ -45,6 +45,79 @@ h1,h2,h3 { color:#edffcb; font-family:'Space Grotesk',sans-serif; }
 p,li,label { color:#e2efdc; }
 .muted { color:#a8c1a9; font-size:.9rem; text-align:center; padding:18px; }
 div[data-testid="stAlert"] { border-radius:14px; }
+
+/* Extra depth, glow and a custom high-contrast pointer */
+html, body, .stApp, [data-testid="stAppViewContainer"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 2 L5 25 L11 19 L16 29 L21 26 L16 16 L25 16 Z' fill='%23d7ff55' stroke='%23132318' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 5 2, auto;
+}
+a, button, [role="button"], input, select, textarea, [data-testid="stFileUploader"] button, label {
+  cursor: pointer !important;
+}
+.feature {
+  transform-style: preserve-3d;
+  perspective: 900px;
+  animation: cardFloat 5.5s ease-in-out infinite;
+}
+.feature:nth-child(2) { animation-delay: .45s; }
+.feature:nth-child(3) { animation-delay: .9s; }
+.feature:hover {
+  transform: perspective(900px) translateY(-10px) rotateX(5deg) rotateY(-3deg) scale(1.025);
+  border-color: #e4ff70;
+  box-shadow: 0 24px 42px #0009, 0 0 26px #c6f65a55, inset 0 1px 0 #ffffff40;
+}
+@keyframes cardFloat {
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+.hero {
+  transform-style: preserve-3d;
+  animation: heroGlow 6s ease-in-out infinite alternate;
+}
+@keyframes heroGlow {
+  from { box-shadow: 0 16px 36px #0006, 0 0 8px #b7f34a20, inset 0 1px 0 #ffffff25; }
+  to { box-shadow: 0 22px 48px #0008, 0 0 28px #b7f34a48, inset 0 1px 0 #ffffff35; }
+}
+.stButton>button, .stDownloadButton>button {
+  transform: translateZ(0);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.stButton>button:hover, .stDownloadButton>button:hover {
+  transform: translateY(-4px) scale(1.025);
+  filter: saturate(1.15) brightness(1.05);
+}
+.stButton>button:active, .stDownloadButton>button:active {
+  transform: translateY(1px) scale(.985);
+}
+/* Yellow notice cards now use dark ink for readable text */
+div[data-testid="stAlert"] {
+  background: linear-gradient(135deg,#fff2a8,#ffe36a) !important;
+  border: 1px solid #e5bd36 !important;
+  box-shadow: 0 10px 22px #0005, inset 0 1px 0 #ffffffb8 !important;
+  color: #192313 !important;
+}
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] label,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {
+  color: #192313 !important;
+  font-weight: 600;
+}
+div[data-testid="stAlert"] svg { color: #344b16 !important; fill: #344b16 !important; }
+[data-testid="stExpander"] {
+  border: 1px solid #668d43 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(145deg,#1d3425,#14251b) !important;
+  box-shadow: 0 8px 18px #0004;
+}
+[data-testid="stExpander"]:hover {
+  border-color: #d5f66a !important;
+  box-shadow: 0 12px 26px #0006,0 0 15px #b7f34a25;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
