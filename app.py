@@ -23,73 +23,40 @@ st.markdown("""
 :root { --lime:#b7f34a; --yellow:#ffe45c; --ink:#101a16; --panel:#182820; --muted:#b9cbbd; }
 .stApp { background: radial-gradient(ellipse at 8% 0%,#344b23 0%,transparent 35%), linear-gradient(145deg,#0b1711,#13251a 55%,#101b16); color:#f4ffe9; font-family:'DM Sans',sans-serif; }
 
-/* Full-page cinematic 3D data-world background */
+/* Safe cinematic 3D-inspired background: background only, never overlays app content */
 .stApp {
   position: relative;
-  isolation: isolate;
+  isolation: auto !important;
   overflow-x: hidden;
-  background: #07110e !important;
-}
-.stApp::before {
-  content: "";
-  position: fixed;
-  inset: -18%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 18% 22%, rgba(76, 190, 100, .30), transparent 27%),
-    radial-gradient(ellipse at 82% 18%, rgba(100, 65, 190, .25), transparent 25%),
-    radial-gradient(ellipse at 70% 78%, rgba(18, 135, 110, .24), transparent 30%),
-    radial-gradient(ellipse at 35% 85%, rgba(180, 230, 70, .13), transparent 25%),
-    linear-gradient(135deg, #07110e 0%, #10231d 48%, #090f1c 100%);
-  background-size: 150% 150%;
-  animation: dataNebulaDrift 22s ease-in-out infinite alternate;
-  transform: translate3d(0,0,0) scale(1.04);
-}
-.stApp::after {
-  content: "";
-  position: fixed;
-  left: -25%;
-  right: -25%;
-  bottom: -34vh;
-  height: 78vh;
-  z-index: -1;
-  pointer-events: none;
-  transform-origin: center top;
-  transform: perspective(520px) rotateX(61deg);
+  background-color: #07110e !important;
   background-image:
-    linear-gradient(rgba(150, 232, 103, .23) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150, 232, 103, .20) 1px, transparent 1px);
-  background-size: 58px 58px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 75%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 75%, transparent 100%);
-  animation: cyberGridFlow 13s linear infinite;
-  filter: drop-shadow(0 0 12px rgba(119, 226, 100, .18));
+    radial-gradient(ellipse at 12% 18%, rgba(76,190,100,.22), transparent 30%),
+    radial-gradient(ellipse at 88% 20%, rgba(75,105,210,.20), transparent 28%),
+    radial-gradient(ellipse at 72% 82%, rgba(18,155,130,.18), transparent 32%),
+    radial-gradient(ellipse at 30% 90%, rgba(180,230,70,.10), transparent 28%),
+    linear-gradient(135deg,#07110e 0%,#10231d 48%,#090f1c 100%) !important;
+  background-size: 180% 180%, 160% 160%, 170% 170%, 160% 160%, 100% 100% !important;
+  animation: safeDataWorld 26s ease-in-out infinite alternate;
 }
-@keyframes dataNebulaDrift {
-  0% { background-position: 0% 20%; filter: hue-rotate(0deg) brightness(.88); }
-  50% { background-position: 65% 55%; filter: hue-rotate(13deg) brightness(1.08); }
-  100% { background-position: 100% 80%; filter: hue-rotate(-9deg) brightness(.94); }
+@keyframes safeDataWorld {
+  0% { background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 50% 50%; }
+  50% { background-position: 45% 35%, 55% 25%, 65% 75%, 35% 65%, 50% 50%; }
+  100% { background-position: 100% 70%, 0% 100%, 0% 15%, 100% 0%, 50% 50%; }
 }
-@keyframes cyberGridFlow {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 116px, 116px 0; }
-}
-/* Keep the app controls and content above the animated background */
+/* Restore normal stacking so every Streamlit widget remains visible and clickable */
+[data-testid="stAppViewContainer"],
 [data-testid="stAppViewContainer"] > .main,
-[data-testid="stSidebar"] {
+[data-testid="stSidebar"],
+[data-testid="stHeader"] {
   position: relative;
-  z-index: 1;
-}
-[data-testid="stSidebar"] { z-index: 2; }
-[data-testid="stAppViewContainer"] > .main {
+  z-index: auto !important;
   background: transparent !important;
 }
-@media (max-width: 700px) {
-  .stApp::after { opacity: .48; background-size: 42px 42px; }
+[data-testid="stSidebar"] {
+  background: linear-gradient(180deg,#17291d,#101b15) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .stApp::before, .stApp::after { animation: none !important; }
+  .stApp { animation: none !important; }
 }
 [data-testid="stSidebar"] { background:linear-gradient(180deg,#17291d,#101b15); border-right:1px solid #54743b; }
 [data-testid="stSidebar"] * { color:#efffdf; }
