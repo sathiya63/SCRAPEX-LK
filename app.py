@@ -53,6 +53,59 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
 a, button, [role="button"], input, select, textarea, [data-testid="stFileUploader"] button, label {
   cursor: pointer !important;
 }
+
+/* Make the three overview action buttons readable inside bright cards */
+.stButton > button,
+.stButton > button *,
+.stDownloadButton > button,
+.stDownloadButton > button * {
+  color: #142313 !important;
+  -webkit-text-fill-color: #142313 !important;
+  font-weight: 800 !important;
+}
+.stButton > button p,
+.stDownloadButton > button p {
+  color: #142313 !important;
+}
+/* Larger, clearer sidebar navigation with a generous click target */
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
+  gap: 9px !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 48px !important;
+  padding: 10px 13px !important;
+  margin: 2px 0 !important;
+  border: 1px solid #47663a !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, #203a29, #172b20) !important;
+  box-shadow: 0 4px 10px #0004 !important;
+  transition: all .2s ease !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label p {
+  color: #efffdf !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-size: 1.02rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .15px !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label:hover {
+  transform: translateX(4px) scale(1.015) !important;
+  border-color: #d7f66a !important;
+  background: linear-gradient(135deg, #35532e, #203b29) !important;
+  box-shadow: 0 7px 16px #0006, 0 0 13px #b7f34a30 !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {
+  border-color: #d7f66a !important;
+  background: linear-gradient(120deg, #d7f66a, #a9df47) !important;
+  box-shadow: 0 5px 0 #587d2d, 0 9px 18px #0005 !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) p {
+  color: #142313 !important;
+  -webkit-text-fill-color: #142313 !important;
+  font-weight: 800 !important;
+}
 .feature {
   transform-style: preserve-3d;
   perspective: 900px;
