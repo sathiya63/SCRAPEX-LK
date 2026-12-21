@@ -174,6 +174,29 @@ div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] strong {
   -webkit-text-fill-color: #d9f99d !important;
   font-weight: 700 !important;
 }
+/* High-contrast highlighted notices: bright text on a deep violet panel */
+div[data-testid="stAlert"] {
+  background: linear-gradient(135deg,#39205f,#24143f) !important;
+  border: 1px solid #bd91ff !important;
+  border-left: 5px solid #e0bdff !important;
+  box-shadow: 0 10px 24px #0007, 0 0 18px #a66cff35, inset 0 1px 0 #ffffff25 !important;
+}
+div[data-testid="stAlert"] *,
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] label,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {
+  color: #fff4c9 !important;
+  -webkit-text-fill-color: #fff4c9 !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 5px #0008;
+}
+div[data-testid="stAlert"] svg {
+  color: #ffe66d !important;
+  fill: #ffe66d !important;
+}
 div[data-testid="stAlert"] svg { color: #344b16 !important; fill: #344b16 !important; }
 [data-testid="stExpander"] {
   border: 1px solid #668d43 !important;
