@@ -80,7 +80,8 @@ def show_analyzer():
         cats=[x for x in df.columns if x not in nums and df[x].nunique(dropna=True)<=30]
         if cats:
             cat=st.selectbox("Category breakdown",cats); counts=df[cat].fillna("Missing").astype(str).value_counts().rename_axis(cat).reset_index(name="Rows")
-            st.plotly_chart(px.pie(counts,names=cat,values="Rows",hole=.35),use_container_width=True)
+            st.plotly_chart(px.bar(counts,x=cat,y="Rows",title=f"Records by {cat}",text_auto=True),use_container_width=True)
+            st.plotly_chart(px.pie(counts,names=cat,values="Rows",hole=.35,title=f"{cat} share"),use_container_width=True)
     if len(nums)>1:
         x,y=st.columns(2)
         with x: xc=st.selectbox("X axis",nums)
