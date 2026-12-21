@@ -17,6 +17,7 @@ from scrapex.database import (
     save_products,
 )
 from scrapex.scraper import ScrapeError, scrape_books
+from scrapex.intelligence import show_analyzer, show_business_intelligence, show_price_tracker, show_public_datasets, show_smart_reports
 
 st.set_page_config(
     page_title="SCRAPEX-LK | Web Data Intelligence",
@@ -54,7 +55,7 @@ with st.sidebar:
     st.caption("Web Data Intelligence Platform")
     page = st.radio(
         "WORKSPACE",
-        ["Overview", "Scrape Books", "Import Data", "Data Explorer", "Automation Logs"],
+        ["Overview", "Scrape Books", "Import Data", "Data Explorer", "CSV / Excel Analyzer", "Business Intelligence", "Price Tracker", "Public Datasets", "Smart Reports", "Automation Logs"],
         label_visibility="collapsed",
     )
     st.divider()
@@ -206,13 +207,15 @@ def show_scraper() -> None:
 
 def show_import() -> None:
     header("Import Dataset", "Bring your own CSV or JSON records into the local SQLite database.")
-    uploaded = st.file_uploader("Choose a CSV or JSON file", type=["csv", "json"])
+    uploaded = st.file_uploader("Choose a CSV or JSON file", type=["csv", "json", "xlsx"])
     if uploaded is None:
         st.caption("Expected columns: title, price, rating, stock, category, url. Missing optional fields are filled automatically.")
         return
     try:
         if uploaded.name.lower().endswith(".csv"):
             frame = pd.read_csv(uploaded)
+        elif uploaded.name.lower().endswith(".xlsx"):
+            frame = pd.read_excel(uploaded)
         else:
             frame = pd.read_json(uploaded)
         required = {"title", "url"}
@@ -296,6 +299,16 @@ elif page == "Import Data":
     show_import()
 elif page == "Data Explorer":
     show_explorer()
+elif page == "CSV / Excel Analyzer":
+    show_analyzer()
+elif page == "Business Intelligence":
+    show_business_intelligence()
+elif page == "Price Tracker":
+    show_price_tracker()
+elif page == "Public Datasets":
+    show_public_datasets()
+elif page == "Smart Reports":
+    show_smart_reports()
 else:
     show_logs()
 
