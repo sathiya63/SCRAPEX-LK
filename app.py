@@ -68,7 +68,8 @@ def show_account_gate(context_title: str = "Sign in to continue") -> bool:
             user = authenticate(login_username, login_password)
             if user:
                 st.session_state["scrapex_user"] = user
-                st.success("Signed in successfully.")
+                st.session_state["scrapex_login_notice"] = f"Welcome back, {user['username']}! You are now signed in."
+                st.session_state["workspace_page"] = "My Private Workspace" if "upload" in context_title.lower() or "private" in context_title.lower() else st.session_state.get("workspace_page")
                 st.rerun()
             else:
                 st.error("Username or password is incorrect.")
@@ -118,6 +119,12 @@ with st.sidebar:
     st.caption("Browse freely. Sign in only when you need private account features.")
     st.caption("Version 2.1 · Accounts & Private Workspace")
 
+
+# Keep a visible confirmation after Streamlit reruns, including on mobile browsers.
+if st.session_state.get("scrapex_login_notice"):
+    st.success(st.session_state.pop("scrapex_login_notice"))
+elif current_user:
+    st.success(f"Signed in as **{current_user['username']}** · Your private account features are available.")
 
 def header(title: str, subtitle: str) -> None:
     st.markdown(
